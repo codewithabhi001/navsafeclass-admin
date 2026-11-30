@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
@@ -16,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      <body className="min-h-full bg-[#f3f6fa] text-[#0f2138]">{children}</body>
+      <body className="min-h-full bg-[#F8F9FA] text-[#101D30]">{children}</body>
     </html>
   );
 }

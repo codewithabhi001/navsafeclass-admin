@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --surface-paper: #f6f8fb;
-  --ink-primary: #091526;
-  --ink-secondary: #3c4d66;
-  --ink-muted: #667790;
-  --navy-deep: #071222;
-  --accent-teal: #0e7c6b;
-  --accent-brass: #c59b38;
-  --line-hairline: #dce3ee;
+  --bg-off-white: #f8f9fa;
+  --text-primary: #101d30;
+  --text-secondary: #526174;
+  --bg-hero: #062b40;
+  --bg-header-dark: #032233;
+  --button-primary: #0d4d56;
+  --button-primary-hover: #083b43;
+  --button-accent: #f2c46d;
+  --accent-gold: #b88628;
+  --border-light: #dfe4e8;
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Manrope Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background-color: var(--surface-paper);
-  color: var(--ink-primary);
+  background-color: var(--bg-off-white);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
 }
 
 @media print {
@@ -30,7 +40,7 @@ body {
   }
   body {
     background: #ffffff !important;
-    color: #091526 !important;
+    color: #101d30 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

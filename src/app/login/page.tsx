@@ -72,15 +72,15 @@ function LoginFormPanel() {
   };
 
   return (
-    <div className="rounded-2xl border border-[#dce3ee] bg-white p-7 shadow-sm sm:p-9">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0e7c6b]">
+    <div className="rounded-2xl border border-[#DFE4E8] bg-white p-7 shadow-sm sm:p-9">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0D4D56]">
         <ShieldCheck className="h-4 w-4" />
         <span>Authorized Access Only</span>
       </div>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#091526]">
+      <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#101D30]">
         Admin Registry Sign In
       </h1>
-      <p className="mt-1.5 text-sm text-[#3c4d66]">
+      <p className="mt-1.5 text-sm text-[#526174]">
         Enter your Mumbai HQ registry credentials to manage fleet certificates
         and survey inquiries.
       </p>
@@ -108,12 +108,12 @@ function LoginFormPanel() {
         <div>
           <label
             htmlFor="admin-email"
-            className="block text-xs font-semibold uppercase tracking-wider text-[#091526]"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#101D30]"
           >
             Administrator Email
           </label>
           <div className="relative mt-1.5">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667790]" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#526174]" />
             <input
               id="admin-email"
               type="email"
@@ -130,10 +130,10 @@ function LoginFormPanel() {
               }}
               placeholder="Enter administrator email"
               aria-invalid={Boolean(fieldErrors.email)}
-              className={`w-full rounded-lg border bg-[#f6f8fb] py-3 pl-10 pr-3.5 text-sm text-[#091526] focus:bg-white focus:outline-none ${
+              className={`w-full rounded-lg border bg-[#F8F9FA] py-3 pl-10 pr-3.5 text-sm text-[#101D30] focus:bg-white focus:outline-none ${
                 fieldErrors.email
                   ? "border-red-400 focus:border-red-500"
-                  : "border-[#dce3ee] focus:border-[#0e7c6b]"
+                  : "border-[#DFE4E8] focus:border-[#0D4D56]"
               }`}
             />
           </div>
@@ -147,12 +147,12 @@ function LoginFormPanel() {
         <div>
           <label
             htmlFor="admin-password"
-            className="block text-xs font-semibold uppercase tracking-wider text-[#091526]"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#101D30]"
           >
             Password
           </label>
           <div className="relative mt-1.5">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667790]" />
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#526174]" />
             <input
               id="admin-password"
               type={showPassword ? "text" : "password"}
@@ -169,17 +169,17 @@ function LoginFormPanel() {
               }}
               placeholder="Enter password"
               aria-invalid={Boolean(fieldErrors.password)}
-              className={`w-full rounded-lg border bg-[#f6f8fb] py-3 pl-10 pr-10 text-sm text-[#091526] focus:bg-white focus:outline-none ${
+              className={`w-full rounded-lg border bg-[#F8F9FA] py-3 pl-10 pr-10 text-sm text-[#101D30] focus:bg-white focus:outline-none ${
                 fieldErrors.password
                   ? "border-red-400 focus:border-red-500"
-                  : "border-[#dce3ee] focus:border-[#0e7c6b]"
+                  : "border-[#DFE4E8] focus:border-[#0D4D56]"
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667790] hover:text-[#091526]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526174] hover:text-[#101D30]"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -198,7 +198,7 @@ function LoginFormPanel() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#091526] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0e7c6b] disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#101D30] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0D4D56] disabled:opacity-60"
         >
           <span>{loading ? "Signing In..." : "Sign In to Registry"}</span>
           <ArrowRight className="h-4 w-4" />
@@ -210,9 +210,9 @@ function LoginFormPanel() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[#071222] lg:grid lg:grid-cols-12">
+    <div className="min-h-screen bg-[#032233] lg:grid lg:grid-cols-12">
       {/* Left Maritime Image Backdrop Panel */}
-      <div className="relative hidden overflow-hidden bg-[#071222] text-white lg:col-span-7 lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <div className="relative hidden overflow-hidden bg-[#032233] text-white lg:col-span-7 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Image
           src="/images/hero-vessel-ocean.jpg"
           alt="Deep-sea vessel operating under NavSafe Classification & Survey standards"
@@ -222,7 +222,7 @@ export default function LoginPage() {
           sizes="60vw"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-tr from-[#071222]/95 via-[#071222]/70 to-[#071222]/40"
+          className="absolute inset-0 bg-gradient-to-tr from-[#032233]/95 via-[#032233]/70 to-[#032233]/40"
           aria-hidden="true"
         />
 
@@ -231,7 +231,7 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10 max-w-xl">
-          <div className="mb-3 h-1 w-14 rounded-full bg-[#0e7c6b]" />
+          <div className="mb-3 h-1 w-14 rounded-full bg-[#0D4D56]" />
           <h2 className="text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
             Vessel Classification &amp; Statutory Certificate Administration
           </h2>
@@ -244,10 +244,8 @@ export default function LoginPage() {
 
         <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-6 text-xs text-slate-300">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-[#e2c26b]" />
-            <span>
-              NavSafe Classification &amp; Survey · India
-            </span>
+            <MapPin className="h-4 w-4 text-[#F2C46D]" />
+            <span>13 London Wall, London 5PD, UK</span>
           </div>
           <span className="font-mono text-[11px] text-slate-400">
             ISO/IEC 17020 Aligned
@@ -256,8 +254,8 @@ export default function LoginPage() {
       </div>
 
       {/* Right Sign-In Form Panel */}
-      <div className="relative flex min-h-screen flex-col justify-between bg-[#f6f8fb] px-5 py-8 sm:px-10 lg:col-span-5 lg:px-12 lg:py-12">
-        <div className="relative mb-8 overflow-hidden rounded-2xl bg-[#071222] p-5 text-white lg:hidden">
+      <div className="relative flex min-h-screen flex-col justify-between bg-[#F8F9FA] px-5 py-8 sm:px-10 lg:col-span-5 lg:px-12 lg:py-12">
+        <div className="relative mb-8 overflow-hidden rounded-2xl bg-[#032233] p-5 text-white lg:hidden">
           <Image
             src="/images/hero-vessel-ocean.jpg"
             alt="NavSafe vessel at sea"
@@ -267,7 +265,7 @@ export default function LoginPage() {
             sizes="100vw"
           />
           <div
-            className="absolute inset-0 bg-[#071222]/70"
+            className="absolute inset-0 bg-[#032233]/70"
             aria-hidden="true"
           />
           <div className="relative z-10">
@@ -278,7 +276,7 @@ export default function LoginPage() {
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
           <Suspense
             fallback={
-              <div className="rounded-2xl border border-[#dce3ee] bg-white p-8 font-mono text-xs text-[#667790]">
+              <div className="rounded-2xl border border-[#DFE4E8] bg-white p-8 font-mono text-xs text-[#526174]">
                 Loading sign-in form...
               </div>
             }
@@ -286,17 +284,17 @@ export default function LoginPage() {
             <LoginFormPanel />
           </Suspense>
 
-          <div className="mt-6 text-center text-xs text-[#667790]">
+          <div className="mt-6 text-center text-xs text-[#526174]">
             <a
               href={`${WEBSITE_URL}/verification`}
-              className="font-semibold text-[#091526] transition-colors hover:text-[#0e7c6b] hover:underline"
+              className="font-semibold text-[#101D30] transition-colors hover:text-[#0D4D56] hover:underline"
             >
               Open Public Vessel Verification &rarr;
             </a>
           </div>
         </div>
 
-        <footer className="mt-8 text-center text-xs text-[#667790]">
+        <footer className="mt-8 text-center text-xs text-[#526174]">
           &copy; 2026 NavSafe Classification &amp; Survey · Mumbai, India
         </footer>
       </div>

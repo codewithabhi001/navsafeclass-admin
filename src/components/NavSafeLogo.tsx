@@ -2,14 +2,14 @@ import React from "react";
 
 export function NavSafeLogo({
   variant = "dark",
-  subtitle = "Registry Admin · Mumbai HQ",
+  subtitle = "Registry Admin · London HQ",
 }: {
   variant?: "dark" | "light";
   subtitle?: string;
 }) {
   const isLight = variant === "light";
-  const primary = isLight ? "#FFFFFF" : "#091526";
-  const accent = isLight ? "#E2C26B" : "#0E7C6B";
+  const primary = isLight ? "#FFFFFF" : "#101D30";
+  const accent = isLight ? "#F2C46D" : "#B88628";
 
   return (
     <span className="inline-flex items-center gap-3 select-none">
@@ -40,14 +40,14 @@ export function NavSafeLogo({
       <span className="flex flex-col leading-none">
         <span
           className={`text-sm font-bold tracking-[0.14em] uppercase ${
-            isLight ? "text-white" : "text-[#091526]"
+            isLight ? "text-white" : "text-[#101D30]"
           }`}
         >
           NAVSAFE
         </span>
         <span
           className={`mt-1 text-[10px] font-medium tracking-[0.14em] uppercase ${
-            isLight ? "text-slate-300" : "text-[#667790]"
+            isLight ? "text-slate-300" : "text-[#526174]"
           }`}
         >
           {subtitle}
