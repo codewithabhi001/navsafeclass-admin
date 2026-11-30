@@ -81,7 +81,7 @@ function LoginFormPanel() {
         Admin Registry Sign In
       </h1>
       <p className="mt-1.5 text-sm text-[#526174]">
-        Enter your Mumbai HQ registry credentials to manage fleet certificates
+        Enter your London HQ registry credentials to manage fleet certificates
         and survey inquiries.
       </p>
 
@@ -217,12 +217,12 @@ export default function LoginPage() {
           src="/images/hero-vessel-ocean.jpg"
           alt="Deep-sea vessel operating under NavSafe Classification & Survey standards"
           fill
-          priority
+          preload
           className="object-cover object-center opacity-50"
           sizes="60vw"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-tr from-[#032233]/95 via-[#032233]/70 to-[#032233]/40"
+          className="absolute inset-0 bg-gradient-to-tr from-[#062B40]/95 via-[#062B40]/75 to-[#062B40]/40"
           aria-hidden="true"
         />
 
@@ -231,7 +231,7 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10 max-w-xl">
-          <div className="mb-3 h-1 w-14 rounded-full bg-[#0D4D56]" />
+          <div className="mb-3 h-1 w-14 rounded-full bg-[#F2C46D]" />
           <h2 className="text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
             Vessel Classification &amp; Statutory Certificate Administration
           </h2>
@@ -255,21 +255,21 @@ export default function LoginPage() {
 
       {/* Right Sign-In Form Panel */}
       <div className="relative flex min-h-screen flex-col justify-between bg-[#F8F9FA] px-5 py-8 sm:px-10 lg:col-span-5 lg:px-12 lg:py-12">
-        <div className="relative mb-8 overflow-hidden rounded-2xl bg-[#032233] p-5 text-white lg:hidden">
+        <div className="relative mb-8 overflow-hidden rounded-2xl bg-[#062B40] p-5 text-white lg:hidden">
           <Image
             src="/images/hero-vessel-ocean.jpg"
             alt="NavSafe vessel at sea"
             fill
-            priority
+            preload
             className="object-cover opacity-40"
             sizes="100vw"
           />
           <div
-            className="absolute inset-0 bg-[#032233]/70"
+            className="absolute inset-0 bg-[#062B40]/70"
             aria-hidden="true"
           />
           <div className="relative z-10">
-            <NavSafeLogo variant="light" subtitle="Registry Admin · Mumbai HQ" />
+            <NavSafeLogo variant="light" subtitle="Registry Admin · London HQ" />
           </div>
         </div>
 

@@ -1073,7 +1073,7 @@ export function AdminDashboard() {
                   Administrator Account &amp; Security
                 </h1>
                 <p className="mt-1 text-sm text-[#526174]">
-                  Manage your Mumbai HQ registry profile and rotate access
+                  Manage your London HQ registry profile and rotate access
                   credentials. Changing your password revokes all prior sessions.
                 </p>
               </div>
