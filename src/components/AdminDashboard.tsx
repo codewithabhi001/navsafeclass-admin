@@ -1216,7 +1216,10 @@ export function AdminDashboard() {
       {/* Create / Edit Certificate Modal */}
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#032233]/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DFE4E8] bg-white shadow-2xl">
+          <div
+            data-lenis-prevent
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#DFE4E8] bg-white shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-[#F1F4F7] px-6 py-4">
               <div>
                 <h2 className="text-lg font-bold text-[#101D30]">
