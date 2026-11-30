@@ -5,9 +5,12 @@ import { Eye, EyeOff, Shield } from "lucide-react";
 import type { AdminUser } from "@/lib/api";
 import { STRONG_PASSWORD_REGEX } from "@/lib/constants";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 interface AccountTabProps {
   admin: AdminUser | null;
   onSaveAccount: (payload: {
+    email?: string;
     name: string;
     currentPassword?: string;
     newPassword?: string;
@@ -15,6 +18,7 @@ interface AccountTabProps {
 }
 
 export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
+  const [accountEmail, setAccountEmail] = useState(admin?.email ?? "");
   const [accountName, setAccountName] = useState(admin?.name ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -29,8 +33,22 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
     setMessage(null);
     setError(null);
 
+    const normalizedEmail = accountEmail.trim().toLowerCase();
+    const emailChanged =
+      Boolean(admin?.email) && normalizedEmail !== admin?.email.toLowerCase();
+
+    if (!EMAIL_REGEX.test(normalizedEmail)) {
+      setError("Enter a valid administrator login email.");
+      return;
+    }
+
     if (accountName.trim().length < 2) {
       setError("Display name must be at least 2 characters.");
+      return;
+    }
+
+    if (emailChanged && !currentPassword) {
+      setError("Enter your current password to change the login email.");
       return;
     }
 
@@ -54,10 +72,12 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
     setSaving(true);
     try {
       await onSaveAccount({
+        email: emailChanged ? normalizedEmail : undefined,
         name: accountName.trim(),
         currentPassword: currentPassword || undefined,
         newPassword: newPassword.trim() || undefined,
       });
+      setAccountEmail(normalizedEmail);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -84,8 +104,8 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
           Administrator Account &amp; Security
         </h1>
         <p className="mt-1 text-sm text-[#526174]">
-          Manage your London HQ registry profile and rotate access credentials.
-          Changing your password revokes all prior sessions.
+          Manage your London HQ registry profile, login email, and access
+          credentials. Changing email or password revokes all prior sessions.
         </p>
       </div>
 
@@ -145,31 +165,51 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
             </div>
           )}
 
-          <div>
-            <label
-              htmlFor="account-display-name"
-              className="block text-xs font-semibold text-[#101D30]"
-            >
-              Display Name
-            </label>
-            <input
-              id="account-display-name"
-              type="text"
-              required
-              value={accountName}
-              onChange={(e) => setAccountName(e.target.value)}
-              className="mt-1.5 w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="account-display-name"
+                className="block text-xs font-semibold text-[#101D30]"
+              >
+                Display Name
+              </label>
+              <input
+                id="account-display-name"
+                type="text"
+                required
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                className="mt-1.5 w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="account-login-email"
+                className="block text-xs font-semibold text-[#101D30]"
+              >
+                Administrator Login Email
+              </label>
+              <input
+                id="account-login-email"
+                type="email"
+                required
+                value={accountEmail}
+                onChange={(e) => setAccountEmail(e.target.value)}
+                className="mt-1.5 w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 font-mono text-xs sm:text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
+              />
+            </div>
           </div>
 
           <div className="border-t border-[#F1F4F7] pt-4">
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-xs font-semibold text-[#101D30]">
-                  Change Password (optional)
+                  Security Verification &amp; Password Rotation
                 </div>
                 <p className="mt-0.5 text-[11px] text-[#526174]">
-                  8+ chars including uppercase, lowercase, digit, and symbol.
+                  Current password is required to change login email or set a
+                  new 8+ char strong password.
                 </p>
               </div>
               <button
@@ -191,7 +231,7 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
                 type={showPasswords ? "text" : "password"}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Current password"
+                placeholder="Current password (required for email or password change)"
                 className="w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
               />
               <div className="grid gap-3 sm:grid-cols-2">
@@ -199,7 +239,7 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
                   type={showPasswords ? "text" : "password"}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="New password"
+                  placeholder="New password (optional)"
                   className="w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
                 />
                 <input

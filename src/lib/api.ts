@@ -143,6 +143,7 @@ export function getCurrentAdmin() {
 }
 
 export function updateAdminAccount(payload: {
+  email?: string;
   name?: string;
   currentPassword?: string;
   newPassword?: string;

@@ -400,6 +400,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   };
 
   const handleSaveAccount = async (payload: {
+    email?: string;
     name: string;
     currentPassword?: string;
     newPassword?: string;
