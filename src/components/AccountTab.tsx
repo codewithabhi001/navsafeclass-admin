@@ -94,13 +94,13 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
   return (
     <div>
       <div>
-        <div className="flex items-center gap-2">
-          <span className="h-[2px] w-5 rounded-full bg-[#B88628]" />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0D4D56]">
+        <div className="flex items-center gap-2.5">
+          <span className="h-[2px] w-6 rounded-full bg-[#B88628]" />
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#0D4D56]">
             Access Control
           </span>
         </div>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#101D30]">
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#062B40] sm:text-[26px]">
           Administrator Account &amp; Security
         </h1>
         <p className="mt-1 text-sm text-[#526174]">
@@ -110,8 +110,8 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm lg:col-span-5">
-          <div className="bg-[#062B40] px-6 py-5 text-white">
+        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-xs lg:col-span-5">
+          <div className="border-b-2 border-[#B88628] bg-[#062B40] px-6 py-5 text-white">
             <div className="flex items-center gap-3.5">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2C46D]/40 bg-[#032233] text-[#F2C46D]">
                 <Shield className="h-5 w-5" />
@@ -120,7 +120,7 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
                 <div className="truncate text-sm font-bold text-white">
                   {admin?.name}
                 </div>
-                <div className="truncate font-mono text-xs text-slate-300">
+                <div className="truncate font-mono text-xs text-[#F2C46D]">
                   {admin?.email}
                 </div>
               </div>
@@ -130,20 +130,20 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
           <dl className="space-y-3.5 p-6 text-xs">
             <div className="flex items-center justify-between">
               <dt className="text-[#526174]">Authority Role</dt>
-              <dd className="rounded bg-[#F1F4F7] px-2.5 py-0.5 font-mono font-semibold text-[#101D30]">
+              <dd className="rounded bg-[#062B40] px-2.5 py-0.5 font-mono font-bold text-[#F2C46D]">
                 {admin?.role}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-4">
               <dt className="text-[#526174]">Registered Office</dt>
-              <dd className="text-right font-medium text-[#101D30]">
+              <dd className="text-right font-semibold text-[#101D30]">
                 13 London Wall, London 5PD, UK
               </dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[#526174]">Session Storage</dt>
-              <dd className="font-mono font-semibold text-[#0D4D56]">
-                HttpOnly Cookie + Token Check
+              <dd className="rounded bg-[#EFF7F8] px-2.5 py-0.5 font-mono font-bold text-[#0D4D56]">
+                HttpOnly + Secure + Token Check
               </dd>
             </div>
           </dl>
@@ -152,9 +152,16 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm lg:col-span-7"
+          className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-xs lg:col-span-7"
         >
-          <div className="h-[3px] w-full bg-[#B88628]" />
+          <div className="border-b-2 border-[#B88628] bg-[#062B40] px-6 py-4 text-white">
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#F2C46D]">
+              CREDENTIAL MANAGEMENT
+            </div>
+            <div className="mt-0.5 text-sm font-bold">
+              Update Profile, Login Email &amp; Password
+            </div>
+          </div>
           <div className="space-y-4 p-6">
           {message && (
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">

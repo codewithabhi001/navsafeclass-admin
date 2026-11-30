@@ -24,7 +24,7 @@ function ConsoleLoadingShell() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="h-16 border-b border-[#DFE4E8] bg-white" />
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
           <div className="h-28 animate-pulse rounded-2xl border border-[#DFE4E8] bg-white" />
         </main>
       </div>

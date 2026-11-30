@@ -134,14 +134,14 @@ export function QrStudioModal({ record, onClose }: QrStudioModalProps) {
 
       {/* Dedicated Single-Page A4 QR Verification Slip (Print Only) */}
       <div className="hidden bg-white text-[#101D30] print:block">
-        <div className="border-2 border-[#062B40] p-8">
-          <div className="flex items-start justify-between border-b-2 border-[#B88628] pb-5">
+        <div className="border-2 border-[#062B40] p-6 print:break-inside-avoid">
+          <div className="flex items-start justify-between border-b-2 border-[#B88628] pb-4">
             <div>
               <NavSafeLogo
                 variant="dark"
                 subtitle="Classification & Survey · UK HQ"
               />
-              <p className="mt-2 text-xs text-[#526174]">
+              <p className="mt-1.5 text-xs text-[#526174]">
                 13 London Wall, London 5PD, UK
               </p>
               <p className="font-mono text-[11px] text-[#526174]">
@@ -166,7 +166,7 @@ export function QrStudioModal({ record, onClose }: QrStudioModalProps) {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between gap-6">
+          <div className="mt-5 flex items-center justify-between gap-6">
             <div>
               <div className="font-mono text-xs text-[#526174]">
                 CERTIFICATE NO. {record.certificateNumber}
@@ -179,12 +179,12 @@ export function QrStudioModal({ record, onClose }: QrStudioModalProps) {
               </p>
             </div>
 
-            <div className="shrink-0 rounded-xl border border-[#DFE4E8] p-3 text-center">
+            <div className="shrink-0 rounded-xl border border-[#DFE4E8] p-2.5 text-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={record.qrPngDataUrl}
                 alt={`QR code for ${record.certificateNumber}`}
-                className="h-44 w-44"
+                className="h-36 w-36"
               />
               <div className="mt-1 font-mono text-[10px] font-semibold text-[#101D30]">
                 SCAN TO VERIFY
@@ -192,68 +192,68 @@ export function QrStudioModal({ record, onClose }: QrStudioModalProps) {
             </div>
           </div>
 
-          <table className="mt-6 w-full border-collapse text-sm">
+          <table className="mt-5 w-full border-collapse text-sm">
             <tbody className="divide-y divide-[#DFE4E8] border border-[#DFE4E8]">
               <tr>
-                <th className="w-1/3 bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="w-1/3 bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   Vessel Name
                 </th>
-                <td className="px-4 py-2.5 font-semibold text-[#101D30]">
+                <td className="px-4 py-2 font-semibold text-[#101D30]">
                   {record.vesselName}
                 </td>
               </tr>
               <tr>
-                <th className="bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   IMO Number
                 </th>
-                <td className="px-4 py-2.5 font-mono font-semibold text-[#101D30]">
+                <td className="px-4 py-2 font-mono font-semibold text-[#101D30]">
                   {record.imoNumber}
                 </td>
               </tr>
               <tr>
-                <th className="bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   Certificate Number
                 </th>
-                <td className="px-4 py-2.5 font-mono font-semibold text-[#101D30]">
+                <td className="px-4 py-2 font-mono font-semibold text-[#101D30]">
                   {record.certificateNumber}
                 </td>
               </tr>
               <tr>
-                <th className="bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   Issue Date &amp; Valid Until
                 </th>
-                <td className="px-4 py-2.5 font-mono font-semibold text-[#101D30]">
+                <td className="px-4 py-2 font-mono font-semibold text-[#101D30]">
                   {record.issueDate} &rarr; {record.validUntil}
                 </td>
               </tr>
               <tr>
-                <th className="bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   Registered Owner / Client
                 </th>
-                <td className="px-4 py-2.5 text-[#101D30]">
+                <td className="px-4 py-2 text-[#101D30]">
                   {record.ownerClient || "—"}
                 </td>
               </tr>
               <tr>
-                <th className="bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   Port of Registry
                 </th>
-                <td className="px-4 py-2.5 text-[#101D30]">
+                <td className="px-4 py-2 text-[#101D30]">
                   {record.portOfRegistry}
                 </td>
               </tr>
               <tr>
-                <th className="bg-[#F8F9FA] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="bg-[#F8F9FA] px-4 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#526174]">
                   Verification Hash
                 </th>
-                <td className="px-4 py-2.5 font-mono text-xs text-[#101D30]">
+                <td className="px-4 py-2 font-mono text-xs text-[#101D30]">
                   {record.verificationHash}
                 </td>
               </tr>
             </tbody>
           </table>
 
-          <div className="mt-6 border-t border-[#DFE4E8] pt-4 text-[11px] text-[#526174]">
+          <div className="mt-5 border-t border-[#DFE4E8] pt-3 text-[11px] text-[#526174]">
             Verification Link: {record.qrTargetUrl}
           </div>
         </div>

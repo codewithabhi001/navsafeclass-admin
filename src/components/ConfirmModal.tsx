@@ -39,9 +39,8 @@ export function ConfirmModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-[#DFE4E8] bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-2xl"
       >
-        <div className="h-1 w-full bg-[#B88628]" />
         <div className="p-6">
           <div className="flex items-start gap-3.5">
             <div

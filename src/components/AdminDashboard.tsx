@@ -441,7 +441,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     (activeTab === "inquiries" && loadingInquiries);
 
   return (
-    <div className="flex min-h-screen bg-[#F8F9FA] text-[#101D30]">
+    <div className="flex min-h-screen bg-[#F8F9FA] text-[#101D30] print:block print:min-h-0 print:bg-white">
       <AdminSidebar
         admin={admin}
         activeTab={activeTab}
@@ -454,8 +454,8 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
         }}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="print:hidden">
+      <div className="flex min-w-0 flex-1 flex-col print:hidden">
+        <div>
           <AdminTopBar
             activeTab={activeTab}
             mobileNavOpen={mobileNavOpen}
@@ -471,7 +471,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
           />
         </div>
 
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-8 sm:px-6 lg:px-8 print:hidden">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
           {error && (
             <div
               role="alert"
