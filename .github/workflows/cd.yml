@@ -47,7 +47,7 @@ jobs:
           file: ./Dockerfile
           push: true
           build-args: |
-            NEXT_PUBLIC_WEBSITE_URL=http://35.178.167.38:3005
+            NEXT_PUBLIC_WEBSITE_URL=https://navsafeclass.com
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

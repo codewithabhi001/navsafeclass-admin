@@ -21,8 +21,11 @@ async function proxyRequest(
   const authHeader = req.headers.get("authorization");
   if (authHeader) forwardHeaders.set("authorization", authHeader);
 
-  const xff = req.headers.get("x-forwarded-for");
+  const xff = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip");
   if (xff) forwardHeaders.set("x-forwarded-for", xff);
+
+  const xfProto = req.headers.get("x-forwarded-proto");
+  if (xfProto) forwardHeaders.set("x-forwarded-proto", xfProto);
 
   const hasBody = !["GET", "HEAD"].includes(req.method);
   const body = hasBody ? await req.arrayBuffer() : undefined;
@@ -41,20 +44,27 @@ async function proxyRequest(
         statusCode: 503,
         message: "Registry backend service is temporarily unavailable.",
       },
-      { status: 503 }
+      { status: 503, headers: { "cache-control": "no-store, private" } }
     );
   }
 
   const resHeaders = new Headers();
   const upstreamType = upstream.headers.get("content-type");
   if (upstreamType) resHeaders.set("content-type", upstreamType);
+  resHeaders.set("cache-control", "no-store, no-cache, must-revalidate, private");
+  resHeaders.set("pragma", "no-cache");
 
   const setCookies =
     typeof upstream.headers.getSetCookie === "function"
       ? upstream.headers.getSetCookie()
       : [];
-  for (const cookie of setCookies) {
-    resHeaders.append("set-cookie", cookie);
+  if (setCookies.length > 0) {
+    for (const cookie of setCookies) {
+      resHeaders.append("set-cookie", cookie);
+    }
+  } else {
+    const singleCookie = upstream.headers.get("set-cookie");
+    if (singleCookie) resHeaders.append("set-cookie", singleCookie);
   }
 
   const payload = await upstream.arrayBuffer();

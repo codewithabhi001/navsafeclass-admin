@@ -1,0 +1,229 @@
+"use client";
+
+import React, { useState } from "react";
+import { Eye, EyeOff, Shield } from "lucide-react";
+import type { AdminUser } from "@/lib/api";
+import { STRONG_PASSWORD_REGEX } from "@/lib/constants";
+
+interface AccountTabProps {
+  admin: AdminUser | null;
+  onSaveAccount: (payload: {
+    name: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }) => Promise<void>;
+}
+
+export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
+  const [accountName, setAccountName] = useState(admin?.name ?? "");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    setError(null);
+
+    if (accountName.trim().length < 2) {
+      setError("Display name must be at least 2 characters.");
+      return;
+    }
+
+    if (newPassword.trim()) {
+      if (!currentPassword) {
+        setError("Enter your current password to set a new password.");
+        return;
+      }
+      if (!STRONG_PASSWORD_REGEX.test(newPassword.trim())) {
+        setError(
+          "New password must be 8+ characters with uppercase, lowercase, number, and special character."
+        );
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setError("New password and confirmation do not match.");
+        return;
+      }
+    }
+
+    setSaving(true);
+    try {
+      await onSaveAccount({
+        name: accountName.trim(),
+        currentPassword: currentPassword || undefined,
+        newPassword: newPassword.trim() || undefined,
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setMessage("Administrator account updated in database.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update account."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div>
+      <div>
+        <div className="flex items-center gap-2">
+          <span className="h-[2px] w-5 rounded-full bg-[#B88628]" />
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0D4D56]">
+            Access Control
+          </span>
+        </div>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#101D30]">
+          Administrator Account &amp; Security
+        </h1>
+        <p className="mt-1 text-sm text-[#526174]">
+          Manage your London HQ registry profile and rotate access credentials.
+          Changing your password revokes all prior sessions.
+        </p>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="overflow-hidden rounded-2xl border border-[#DFE4E8] bg-white shadow-xs lg:col-span-5">
+          <div className="bg-[#062B40] px-6 py-5 text-white">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2C46D]/40 bg-[#032233] text-[#F2C46D]">
+                <Shield className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-bold text-white">
+                  {admin?.name}
+                </div>
+                <div className="truncate font-mono text-xs text-slate-300">
+                  {admin?.email}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <dl className="space-y-3.5 p-6 text-xs">
+            <div className="flex items-center justify-between">
+              <dt className="text-[#526174]">Authority Role</dt>
+              <dd className="rounded bg-[#F1F4F7] px-2.5 py-0.5 font-mono font-semibold text-[#101D30]">
+                {admin?.role}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-[#526174]">Registered Office</dt>
+              <dd className="text-right font-medium text-[#101D30]">
+                13 London Wall, London 5PD, UK
+              </dd>
+            </div>
+            <div className="flex items-center justify-between">
+              <dt className="text-[#526174]">Session Storage</dt>
+              <dd className="font-mono font-semibold text-[#0D4D56]">
+                HttpOnly Cookie + Token Check
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-4 rounded-2xl border border-[#DFE4E8] bg-white p-6 shadow-xs lg:col-span-7"
+        >
+          {message && (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
+              {message}
+            </div>
+          )}
+          {error && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="account-display-name"
+              className="block text-xs font-semibold text-[#101D30]"
+            >
+              Display Name
+            </label>
+            <input
+              id="account-display-name"
+              type="text"
+              required
+              value={accountName}
+              onChange={(e) => setAccountName(e.target.value)}
+              className="mt-1.5 w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="border-t border-[#F1F4F7] pt-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-semibold text-[#101D30]">
+                  Change Password (optional)
+                </div>
+                <p className="mt-0.5 text-[11px] text-[#526174]">
+                  8+ chars including uppercase, lowercase, digit, and symbol.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPasswords((prev) => !prev)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D4D56] hover:text-[#083B43]"
+              >
+                {showPasswords ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
+                <span>{showPasswords ? "Hide" : "Show"}</span>
+              </button>
+            </div>
+
+            <div className="mt-3 space-y-3">
+              <input
+                type={showPasswords ? "text" : "password"}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Current password"
+                className="w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
+              />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input
+                  type={showPasswords ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New password"
+                  className="w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
+                />
+                <input
+                  type={showPasswords ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  className="w-full rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-3.5 py-2.5 text-sm focus:border-[#0D4D56] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-[6px] bg-[#0D4D56] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#083B43] disabled:opacity-60"
+            >
+              {saving ? "Updating..." : "Save Account Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

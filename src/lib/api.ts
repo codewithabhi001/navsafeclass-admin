@@ -88,7 +88,7 @@ export class ApiError extends Error {
 export const API_BASE_URL = "/api";
 
 export const WEBSITE_URL = (
-  process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3005"
+  process.env.NEXT_PUBLIC_WEBSITE_URL || "https://navsafeclass.com"
 ).replace(/\/+$/, "");
 
 async function apiFetch<T>(
