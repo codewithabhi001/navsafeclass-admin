@@ -442,19 +442,17 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
 
   return (
     <div className="flex min-h-screen bg-[#F8F9FA] text-[#101D30]">
-      <div className="print:hidden">
-        <AdminSidebar
-          admin={admin}
-          activeTab={activeTab}
-          certStats={stats}
-          inquiryStats={inquiryStats}
-          onSelectTab={handleSelectTab}
-          onRequestLogout={() => {
-            setMobileNavOpen(false);
-            setLogoutConfirmOpen(true);
-          }}
-        />
-      </div>
+      <AdminSidebar
+        admin={admin}
+        activeTab={activeTab}
+        certStats={stats}
+        inquiryStats={inquiryStats}
+        onSelectTab={handleSelectTab}
+        onRequestLogout={() => {
+          setMobileNavOpen(false);
+          setLogoutConfirmOpen(true);
+        }}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="print:hidden">

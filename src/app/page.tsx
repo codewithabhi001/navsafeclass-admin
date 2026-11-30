@@ -17,7 +17,7 @@ function resolveInternalApiBase(): string {
 function ConsoleLoadingShell() {
   return (
     <div className="flex min-h-screen bg-[#F8F9FA] text-[#101D30]">
-      <aside className="hidden w-64 shrink-0 border-r border-[#0D4D56]/40 bg-[#062B40] lg:block">
+      <aside className="hidden w-64 shrink-0 border-r border-[#0D4D56]/40 bg-[#062B40] lg:sticky lg:top-0 lg:block lg:h-screen">
         <div className="border-b border-white/10 bg-[#032233] px-5 py-5">
           <NavSafeLogo variant="light" subtitle="London Registry · UK HQ" />
         </div>

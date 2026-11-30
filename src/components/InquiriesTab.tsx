@@ -70,7 +70,7 @@ export function InquiriesTab({
 
       <div className="mt-6 space-y-4">
         {inquiries.length === 0 ? (
-          <div className="rounded-2xl border border-[#DFE4E8] bg-white p-10 text-center text-sm text-[#526174] shadow-2xs">
+          <div className="rounded-xl border border-[#DFE4E8] bg-white p-12 text-center text-sm text-[#526174] shadow-sm">
             No inquiries received yet. Submissions from the website Contact form
             appear here automatically.
           </div>
@@ -78,61 +78,72 @@ export function InquiriesTab({
           inquiries.map((inq) => (
             <div
               key={inq.id}
-              className="rounded-2xl border border-[#DFE4E8] bg-white p-6 shadow-2xs transition-colors hover:border-[#0D4D56]/50"
+              className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm transition-shadow hover:shadow-md"
             >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-[#062B40] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#F2C46D]">
-                      {inq.referenceCode}
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-[#0D4D56]">
-                      {inq.deskCity} Desk
-                    </span>
-                    <span className="text-xs text-[#526174]">
-                      {inq.createdAt.slice(0, 10)}
-                    </span>
+              <div
+                className={`h-[3px] w-full ${
+                  inq.status === "NEW"
+                    ? "bg-[#B88628]"
+                    : inq.status === "IN_REVIEW"
+                      ? "bg-[#0D4D56]"
+                      : "bg-emerald-600"
+                }`}
+              />
+              <div className="p-6">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded bg-[#062B40] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#F2C46D]">
+                        {inq.referenceCode}
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-[#0D4D56]">
+                        {inq.deskCity} Desk
+                      </span>
+                      <span className="text-xs text-[#526174]">
+                        {inq.createdAt.slice(0, 10)}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-lg font-bold text-[#101D30]">
+                      {inq.subject}
+                    </h3>
+                    <p className="text-xs text-[#526174]">
+                      From <span className="font-semibold">{inq.name}</span> (
+                      {inq.email})
+                      {inq.companyOrImo ? ` · ${inq.companyOrImo}` : ""}
+                    </p>
                   </div>
-                  <h3 className="mt-2 text-lg font-bold text-[#101D30]">
-                    {inq.subject}
-                  </h3>
-                  <p className="text-xs text-[#526174]">
-                    From <span className="font-semibold">{inq.name}</span> (
-                    {inq.email})
-                    {inq.companyOrImo ? ` · ${inq.companyOrImo}` : ""}
-                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label={`Status for ${inq.referenceCode}`}
+                      value={inq.status}
+                      onChange={(e) =>
+                        onInquiryStatusChange(
+                          inq.id,
+                          e.target.value as InquiryStatus
+                        )
+                      }
+                      className="rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-2.5 py-1.5 font-mono text-xs font-semibold text-[#101D30] focus:border-[#0D4D56] focus:outline-none"
+                    >
+                      <option value="NEW">NEW</option>
+                      <option value="IN_REVIEW">IN_REVIEW</option>
+                      <option value="RESOLVED">RESOLVED</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => onRequestDelete(inq)}
+                      aria-label={`Delete ${inq.referenceCode}`}
+                      className="rounded-[6px] border border-[#DFE4E8] p-1.5 text-[#526174] transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <select
-                    aria-label={`Status for ${inq.referenceCode}`}
-                    value={inq.status}
-                    onChange={(e) =>
-                      onInquiryStatusChange(
-                        inq.id,
-                        e.target.value as InquiryStatus
-                      )
-                    }
-                    className="rounded-[6px] border border-[#DFE4E8] bg-[#F8F9FA] px-2.5 py-1.5 font-mono text-xs font-semibold text-[#101D30] focus:border-[#0D4D56] focus:outline-none"
-                  >
-                    <option value="NEW">NEW</option>
-                    <option value="IN_REVIEW">IN_REVIEW</option>
-                    <option value="RESOLVED">RESOLVED</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => onRequestDelete(inq)}
-                    aria-label={`Delete ${inq.referenceCode}`}
-                    className="rounded-[6px] border border-[#DFE4E8] p-1.5 text-[#526174] transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                <p className="mt-4 rounded-lg border border-[#F1F4F7] bg-[#F8F9FA] p-4 text-sm leading-relaxed text-[#526174]">
+                  {inq.message}
+                </p>
               </div>
-
-              <p className="mt-4 rounded-xl border border-[#F1F4F7] bg-[#F8F9FA] p-4 text-sm leading-relaxed text-[#526174]">
-                {inq.message}
-              </p>
             </div>
           ))
         )}

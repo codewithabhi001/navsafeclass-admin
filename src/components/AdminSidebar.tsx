@@ -7,6 +7,7 @@ import {
   Shield,
   ExternalLink,
   LogOut,
+  Mail,
   MapPin,
   Menu,
   Plus,
@@ -36,8 +37,8 @@ export function AdminSidebar({
   onRequestLogout,
 }: AdminSidebarProps) {
   return (
-    <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#0D4D56]/40 bg-[#062B40] text-white lg:flex">
-      <div>
+    <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-[#0D4D56]/40 bg-[#062B40] text-white lg:sticky lg:top-0 lg:flex lg:h-screen print:hidden">
+      <div className="overflow-y-auto">
         <div className="border-b border-white/10 bg-[#032233] px-5 py-5">
           <NavSafeLogo variant="light" subtitle="London Registry · UK HQ" />
         </div>
@@ -46,9 +47,9 @@ export function AdminSidebar({
           <button
             type="button"
             onClick={() => onSelectTab("certificates")}
-            className={`relative flex w-full items-center justify-between rounded-[6px] px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+            className={`relative flex w-full items-center justify-between rounded-[6px] py-2.5 pl-4 pr-3.5 text-left text-xs font-semibold transition-colors ${
               activeTab === "certificates"
-                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-r before:bg-[#F2C46D]"
+                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-2 before:left-1 before:w-[3px] before:rounded-full before:bg-[#F2C46D]"
                 : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -60,7 +61,7 @@ export function AdminSidebar({
               />
               <span>Vessel Certificates</span>
             </span>
-            <span className="rounded bg-[#032233]/70 px-1.5 py-0.5 font-mono text-[10px] text-[#F2C46D]">
+            <span className="rounded bg-[#032233]/75 px-1.5 py-0.5 font-mono text-[10px] text-[#F2C46D]">
               {certStats.total}
             </span>
           </button>
@@ -68,9 +69,9 @@ export function AdminSidebar({
           <button
             type="button"
             onClick={() => onSelectTab("inquiries")}
-            className={`relative flex w-full items-center justify-between rounded-[6px] px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+            className={`relative flex w-full items-center justify-between rounded-[6px] py-2.5 pl-4 pr-3.5 text-left text-xs font-semibold transition-colors ${
               activeTab === "inquiries"
-                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-r before:bg-[#F2C46D]"
+                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-2 before:left-1 before:w-[3px] before:rounded-full before:bg-[#F2C46D]"
                 : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -82,7 +83,7 @@ export function AdminSidebar({
               />
               <span>Survey Inquiries</span>
             </span>
-            <span className="rounded bg-[#032233]/70 px-1.5 py-0.5 font-mono text-[10px] text-[#F2C46D]">
+            <span className="rounded bg-[#032233]/75 px-1.5 py-0.5 font-mono text-[10px] text-[#F2C46D]">
               {inquiryStats.newCount > 0
                 ? `${inquiryStats.newCount} new`
                 : inquiryStats.total}
@@ -92,9 +93,9 @@ export function AdminSidebar({
           <button
             type="button"
             onClick={() => onSelectTab("account")}
-            className={`relative flex w-full items-center gap-2.5 rounded-[6px] px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+            className={`relative flex w-full items-center gap-2.5 rounded-[6px] py-2.5 pl-4 pr-3.5 text-left text-xs font-semibold transition-colors ${
               activeTab === "account"
-                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-r before:bg-[#F2C46D]"
+                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-2 before:left-1 before:w-[3px] before:rounded-full before:bg-[#F2C46D]"
                 : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
           >
@@ -183,9 +184,16 @@ export function AdminTopBar({
           <div className="lg:hidden">
             <NavSafeLogo variant="dark" subtitle="London Registry" />
           </div>
-          <div className="hidden items-center gap-2 text-xs text-[#526174] lg:flex">
-            <MapPin className="h-3.5 w-3.5 text-[#B88628]" />
-            <span>13 London Wall, London 5PD, UK</span>
+          <div className="hidden items-center gap-5 text-xs text-[#526174] lg:flex">
+            <div className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-[#B88628]" />
+              <span>13 London Wall, London 5PD, UK</span>
+            </div>
+            <span className="h-3.5 w-px bg-[#DFE4E8]" aria-hidden="true" />
+            <div className="flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5 text-[#0D4D56]" />
+              <span>info@navsafeclass.com</span>
+            </div>
           </div>
         </div>
 

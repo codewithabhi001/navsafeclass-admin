@@ -110,7 +110,7 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="overflow-hidden rounded-2xl border border-[#DFE4E8] bg-white shadow-xs lg:col-span-5">
+        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm lg:col-span-5">
           <div className="bg-[#062B40] px-6 py-5 text-white">
             <div className="flex items-center gap-3.5">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F2C46D]/40 bg-[#032233] text-[#F2C46D]">
@@ -152,8 +152,10 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-4 rounded-2xl border border-[#DFE4E8] bg-white p-6 shadow-xs lg:col-span-7"
+          className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm lg:col-span-7"
         >
+          <div className="h-[3px] w-full bg-[#B88628]" />
+          <div className="space-y-4 p-6">
           {message && (
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
               {message}
@@ -261,6 +263,7 @@ export function AccountTab({ admin, onSaveAccount }: AccountTabProps) {
             >
               {saving ? "Updating..." : "Save Account Changes"}
             </button>
+          </div>
           </div>
         </form>
       </div>

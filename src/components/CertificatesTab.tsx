@@ -2,11 +2,15 @@
 
 import React from "react";
 import {
-  Search,
-  RefreshCw,
-  QrCode,
-  Pencil,
+  AlertTriangle,
+  Clock,
   ExternalLink,
+  FileBadge2,
+  Pencil,
+  QrCode,
+  RefreshCw,
+  Search,
+  ShieldCheck,
   Trash2,
 } from "lucide-react";
 import type { CertificateRecord, CertificateStats } from "@/lib/api";
@@ -56,42 +60,79 @@ export function CertificatesTab({
         </p>
       </div>
 
-      {/* Curated KPI Strip Matching Website Assurance Strip */}
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[#DFE4E8] border-t-2 border-t-[#062B40] bg-white p-4 shadow-2xs">
-          <div className="text-xs font-medium text-[#526174]">
-            Total Certificates
-          </div>
-          <div className="mt-1 font-mono text-2xl font-bold text-[#101D30]">
-            {stats.total}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-[#DFE4E8] border-t-2 border-t-[#0D4D56] bg-white p-4 shadow-2xs">
-          <div className="text-xs font-medium text-[#526174]">Active Valid</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-[#0D4D56]">
-            {stats.valid}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-[#DFE4E8] border-t-2 border-t-[#B88628] bg-white p-4 shadow-2xs">
-          <div className="text-xs font-medium text-[#526174]">
-            Expiring (&le; 60d)
-          </div>
-          <div className="mt-1 font-mono text-2xl font-bold text-[#B88628]">
-            {stats.expiringSoon}
+      {/* Curated KPI Strip Matching Website Assurance Cards */}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm">
+          <div className="h-[3px] w-full bg-[#062B40]" />
+          <div className="flex items-start justify-between gap-3 p-5">
+            <div>
+              <div className="text-xs font-semibold text-[#526174]">
+                Total Certificates
+              </div>
+              <div className="mt-2 font-mono text-2xl font-bold text-[#101D30]">
+                {stats.total}
+              </div>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#062B40]/10 text-[#062B40]">
+              <FileBadge2 className="h-5 w-5" />
+            </div>
           </div>
         </div>
-        <div className="rounded-2xl border border-[#DFE4E8] border-t-2 border-t-red-600 bg-white p-4 shadow-2xs">
-          <div className="text-xs font-medium text-[#526174]">
-            Expired / Suspended
+
+        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm">
+          <div className="h-[3px] w-full bg-[#0D4D56]" />
+          <div className="flex items-start justify-between gap-3 p-5">
+            <div>
+              <div className="text-xs font-semibold text-[#526174]">
+                Active Valid
+              </div>
+              <div className="mt-2 font-mono text-2xl font-bold text-[#0D4D56]">
+                {stats.valid}
+              </div>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0D4D56]/10 text-[#0D4D56]">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
           </div>
-          <div className="mt-1 font-mono text-2xl font-bold text-red-600">
-            {stats.expired + stats.suspended}
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm">
+          <div className="h-[3px] w-full bg-[#B88628]" />
+          <div className="flex items-start justify-between gap-3 p-5">
+            <div>
+              <div className="text-xs font-semibold text-[#526174]">
+                Expiring (&le; 60d)
+              </div>
+              <div className="mt-2 font-mono text-2xl font-bold text-[#B88628]">
+                {stats.expiringSoon}
+              </div>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2C46D]/25 text-[#B88628]">
+              <Clock className="h-5 w-5" />
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm">
+          <div className="h-[3px] w-full bg-red-600" />
+          <div className="flex items-start justify-between gap-3 p-5">
+            <div>
+              <div className="text-xs font-semibold text-[#526174]">
+                Expired / Suspended
+              </div>
+              <div className="mt-2 font-mono text-2xl font-bold text-red-600">
+                {stats.expired + stats.suspended}
+              </div>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Search & Filter */}
-      <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#DFE4E8] bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[#DFE4E8] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -142,17 +183,18 @@ export function CertificatesTab({
       </div>
 
       {/* Certificates Table */}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-[#DFE4E8] bg-white shadow-xs">
+      <div className="mt-5 overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm">
+        <div className="h-[3px] w-full bg-[#062B40]" />
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#DFE4E8] bg-[#F8F9FA] font-mono text-[11px] uppercase tracking-wider text-[#526174]">
-                <th className="px-4 py-3.5">Certificate</th>
-                <th className="px-4 py-3.5">Vessel &amp; Client</th>
-                <th className="px-4 py-3.5">IMO</th>
-                <th className="px-4 py-3.5">Validity</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5 text-right">Actions &amp; QR</th>
+              <tr className="border-b border-[#DFE4E8] bg-[#F8F9FA] font-mono text-[11px] font-semibold uppercase tracking-wider text-[#526174]">
+                <th className="px-5 py-3.5">Certificate</th>
+                <th className="px-5 py-3.5">Vessel &amp; Client</th>
+                <th className="px-5 py-3.5">IMO</th>
+                <th className="px-5 py-3.5">Validity</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Actions &amp; QR</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F1F4F7]">
@@ -160,13 +202,23 @@ export function CertificatesTab({
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-4 py-12 text-center text-sm text-[#526174]"
+                    className="px-6 py-14 text-center text-sm text-[#526174]"
                   >
-                    No vessel certificates in database yet. Click{" "}
-                    <span className="font-semibold text-[#101D30]">
-                      &ldquo;Add Certificate &amp; QR&rdquo;
-                    </span>{" "}
-                    to issue your first real record.
+                    <div className="mx-auto flex max-w-md flex-col items-center">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#062B40]/5 text-[#062B40]">
+                        <FileBadge2 className="h-5 w-5" />
+                      </div>
+                      <p className="mt-3 font-medium text-[#101D30]">
+                        No vessel certificates found
+                      </p>
+                      <p className="mt-1 text-xs text-[#526174]">
+                        Click{" "}
+                        <span className="font-semibold text-[#0D4D56]">
+                          &ldquo;Add Certificate &amp; QR&rdquo;
+                        </span>{" "}
+                        above to issue your first official record.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : (
