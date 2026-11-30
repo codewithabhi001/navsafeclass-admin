@@ -182,7 +182,7 @@ export function AdminTopBar({
             )}
           </button>
           <div className="lg:hidden">
-            <NavSafeLogo variant="dark" subtitle="London Registry" />
+            <NavSafeLogo variant="dark" compact />
           </div>
           <div className="hidden items-center gap-5 text-xs text-[#526174] lg:flex">
             <div className="flex items-center gap-1.5">

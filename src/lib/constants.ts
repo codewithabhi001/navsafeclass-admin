@@ -13,14 +13,13 @@ export const CERTIFICATE_TYPE_PRESETS = [
 
 export const PORT_OF_REGISTRY_PRESETS = [
   "London, United Kingdom",
-  "Mumbai, Maharashtra, India",
-  "Kandla, Gujarat, India",
-  "Mundra, Gujarat, India",
-  "Chennai, Tamil Nadu, India",
-  "Kochi, Kerala, India",
-  "Visakhapatnam, Andhra Pradesh, India",
-  "Kolkata, West Bengal, India",
   "Singapore",
+  "Panama",
+  "Monrovia, Liberia",
+  "Majuro, Marshall Islands",
+  "Valletta, Malta",
+  "Nassau, Bahamas",
+  "Hong Kong",
 ];
 
 export const CERT_NO_REGEX = /^[A-Z0-9\-\/]{4,40}$/;

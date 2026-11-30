@@ -1,58 +1,45 @@
+/* eslint-disable @next/next/no-img-element */
 import React from "react";
 
 export function NavSafeLogo({
   variant = "dark",
-  subtitle = "Registry Admin · London HQ",
+  subtitle,
+  compact = false,
 }: {
   variant?: "dark" | "light";
   subtitle?: string;
+  compact?: boolean;
 }) {
   const isLight = variant === "light";
-  const primary = isLight ? "#FFFFFF" : "#101D30";
-  const accent = isLight ? "#F2C46D" : "#B88628";
+  const src = isLight
+    ? "/images/navsafe-logo-light.png"
+    : "/images/navsafe-logo.png";
+
+  const showMetaTag =
+    Boolean(subtitle) &&
+    !subtitle?.toLowerCase().includes("classification & survey");
 
   return (
-    <span className="inline-flex items-center gap-3 select-none">
-      <svg
-        width="36"
-        height="36"
-        viewBox="0 0 48 48"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <polygon
-          points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5"
-          stroke={primary}
-          strokeWidth="2.2"
-          fill={isLight ? "rgba(255,255,255,0.06)" : "rgba(9,21,38,0.04)"}
-        />
-        <path
-          d="M24 12V34M16 20H32M15.5 29C17.2 33 20.4 35 24 35C27.6 35 30.8 33 32.5 29"
-          stroke={primary}
-          strokeWidth="2.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="24" cy="12" r="2.3" fill={accent} />
-      </svg>
-      <span className="flex flex-col leading-none">
+    <span className="inline-flex flex-col items-start select-none">
+      <img
+        src={src}
+        alt="NavSafe Classification & Survey"
+        width={829}
+        height={251}
+        decoding="async"
+        className={`w-auto object-contain ${
+          compact ? "h-9" : "h-11 sm:h-12"
+        }`}
+      />
+      {showMetaTag && (
         <span
-          className={`text-sm font-bold tracking-[0.14em] uppercase ${
-            isLight ? "text-white" : "text-[#101D30]"
-          }`}
-        >
-          NAVSAFE
-        </span>
-        <span
-          className={`mt-1 text-[10px] font-medium tracking-[0.14em] uppercase ${
-            isLight ? "text-slate-300" : "text-[#526174]"
+          className={`mt-1.5 font-mono text-[9.5px] font-semibold tracking-[0.14em] uppercase ${
+            isLight ? "text-[#F2C46D]" : "text-[#0D4D56]"
           }`}
         >
           {subtitle}
         </span>
-      </span>
+      )}
     </span>
   );
 }
