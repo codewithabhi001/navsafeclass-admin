@@ -7,6 +7,7 @@ import {
   createCertificate,
   deleteCertificate,
   deleteInquiry,
+  getFleetOverview,
   listCertificates,
   listInquiries,
   logoutAdmin,
@@ -17,6 +18,7 @@ import {
   type CertificatePayload,
   type CertificateRecord,
   type CertificateStats,
+  type CompanyRecord,
   type InquiryRecord,
   type InquiryStats,
   type InquiryStatus,
@@ -25,6 +27,8 @@ import {
   CERT_NO_REGEX,
   IMO_REGEX,
   createEmptyCertificateForm,
+  getNextCertificateNumber,
+  getNextUnissuedCertificateType,
 } from "@/lib/constants";
 import { AccountTab } from "@/components/AccountTab";
 import {
@@ -33,10 +37,15 @@ import {
   type ActiveTab,
 } from "@/components/AdminSidebar";
 import {
+  BatchIssueModal,
+  type BatchTargetVessel,
+} from "@/components/BatchIssueModal";
+import {
   CertificateFormModal,
   type CertificateFieldErrors,
 } from "@/components/CertificateFormModal";
 import { CertificatesTab } from "@/components/CertificatesTab";
+import { CompaniesTab } from "@/components/CompaniesTab";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { InquiriesTab } from "@/components/InquiriesTab";
 import { QrStudioModal } from "@/components/QrStudioModal";
@@ -82,6 +91,11 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [loadingCerts, setLoadingCerts] = useState(true);
 
+  const [companies, setCompanies] = useState<CompanyRecord[]>([]);
+  const [loadingFleet, setLoadingFleet] = useState(true);
+  const [createCompanyOpen, setCreateCompanyOpen] = useState(false);
+  const [batchTarget, setBatchTarget] = useState<BatchTargetVessel | null>(null);
+
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [inquiryStats, setInquiryStats] =
     useState<InquiryStats>(EMPTY_INQUIRY_STATS);
@@ -102,6 +116,8 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   const [fieldErrors, setFieldErrors] = useState<CertificateFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [lastSavedRecord, setLastSavedRecord] =
+    useState<CertificateRecord | null>(null);
 
   // QR Studio Modal State
   const [qrRecord, setQrRecord] = useState<CertificateRecord | null>(null);
@@ -145,6 +161,24 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     [redirectSessionExpired]
   );
 
+  const loadFleet = useCallback(async () => {
+    setLoadingFleet(true);
+    try {
+      const res = await getFleetOverview();
+      setCompanies(res.companies);
+    } catch (err) {
+      if (isUnauthorizedError(err)) {
+        redirectSessionExpired();
+        return;
+      }
+      setError(
+        getErrorMessage(err, "Failed to load companies and fleet vessels.")
+      );
+    } finally {
+      setLoadingFleet(false);
+    }
+  }, [redirectSessionExpired]);
+
   const loadInquiries = useCallback(
     async (nextStatus: string) => {
       setLoadingInquiries(true);
@@ -169,8 +203,9 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     let active = true;
 
     async function hydrateDashboard() {
-      const [certRes, inqRes] = await Promise.allSettled([
+      const [certRes, fleetRes, inqRes] = await Promise.allSettled([
         listCertificates("", ""),
+        getFleetOverview(),
         listInquiries(""),
       ]);
       if (!active) return;
@@ -190,6 +225,21 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
         );
       }
       setLoadingCerts(false);
+
+      if (fleetRes.status === "fulfilled") {
+        setCompanies(fleetRes.value.companies);
+      } else if (isUnauthorizedError(fleetRes.reason)) {
+        redirectSessionExpired();
+        return;
+      } else {
+        setError(
+          getErrorMessage(
+            fleetRes.reason,
+            "Failed to load companies and fleet vessels."
+          )
+        );
+      }
+      setLoadingFleet(false);
 
       if (inqRes.status === "fulfilled") {
         setInquiries(inqRes.value.items);
@@ -220,9 +270,10 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   const openCreateModal = (overrides?: Partial<CertificatePayload>) => {
     setEditingId(null);
     setEditingCertNumber(undefined);
-    setForm(createEmptyCertificateForm(true, overrides));
+    setForm(createEmptyCertificateForm(true, overrides, items));
     setFieldErrors({});
     setFormError(null);
+    setLastSavedRecord(null);
     setModalOpen(true);
     setMobileNavOpen(false);
   };
@@ -247,6 +298,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     });
     setFieldErrors({});
     setFormError(null);
+    setLastSavedRecord(null);
     setModalOpen(true);
   };
 
@@ -259,8 +311,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     });
   };
 
-  const handleSubmitCertificate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmitCertificate = async (issueNext = false) => {
     setFormError(null);
 
     const normalizedCertNo = form.certificateNumber.trim().toUpperCase();
@@ -328,10 +379,40 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
         editingId !== null
           ? await updateCertificate(editingId, payload)
           : await createCertificate(payload);
-      setModalOpen(false);
-      await loadCertificates(search, statusFilter);
-      if (editingId === null) {
-        setQrRecord(saved);
+      await Promise.all([
+        loadCertificates(search, statusFilter),
+        loadFleet(),
+      ]);
+
+      if (editingId === null && issueNext) {
+        const updatedKnown = [saved, ...items];
+        const nextType = getNextUnissuedCertificateType(
+          saved.imoNumber,
+          updatedKnown,
+          saved.certificateType
+        );
+        const nextCertNo = getNextCertificateNumber(nextType, updatedKnown);
+        setLastSavedRecord(saved);
+        setFieldErrors({});
+        setForm({
+          certificateNumber: nextCertNo,
+          imoNumber: saved.imoNumber,
+          vesselName: saved.vesselName,
+          certificateType: nextType,
+          ownerClient: saved.ownerClient,
+          portOfRegistry: saved.portOfRegistry,
+          grossTonnage: saved.grossTonnage,
+          issueDate: saved.issueDate,
+          validUntil: saved.validUntil,
+          status: "VALID",
+          remarks: "",
+        });
+      } else {
+        setModalOpen(false);
+        setLastSavedRecord(null);
+        if (editingId === null) {
+          setQrRecord(saved);
+        }
       }
     } catch (err) {
       if (isUnauthorizedError(err)) {
@@ -353,7 +434,10 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     try {
       await deleteCertificate(confirmDeleteCert.id);
       setConfirmDeleteCert(null);
-      await loadCertificates(search, statusFilter);
+      await Promise.all([
+        loadCertificates(search, statusFilter),
+        loadFleet(),
+      ]);
     } catch (err) {
       if (isUnauthorizedError(err)) {
         redirectSessionExpired();
@@ -439,6 +523,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   };
 
   const isSyncing =
+    (activeTab === "companies" && loadingFleet && loadingCerts) ||
     (activeTab === "certificates" && loadingCerts) ||
     (activeTab === "inquiries" && loadingInquiries);
 
@@ -447,6 +532,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
       <AdminSidebar
         admin={admin}
         activeTab={activeTab}
+        companyCount={companies.length}
         certStats={stats}
         inquiryStats={inquiryStats}
         onSelectTab={handleSelectTab}
@@ -461,10 +547,15 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
           <AdminTopBar
             activeTab={activeTab}
             mobileNavOpen={mobileNavOpen}
+            companyCount={companies.length}
             certTotal={stats.total}
             inquiryTotal={inquiryStats.total}
             onToggleMobileNav={() => setMobileNavOpen((prev) => !prev)}
             onSelectTab={handleSelectTab}
+            onOpenAddCompany={() => {
+              handleSelectTab("companies");
+              setCreateCompanyOpen(true);
+            }}
             onOpenCreate={handleOpenCreate}
             onRequestLogout={() => {
               setMobileNavOpen(false);
@@ -489,6 +580,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
                   onClick={() => {
                     setError(null);
                     void loadCertificates(search, statusFilter);
+                    void loadFleet();
                     void loadInquiries(inquiryStatusFilter);
                   }}
                   className="inline-flex items-center gap-1 rounded-[6px] border border-red-200 bg-white px-2.5 py-1 font-semibold text-red-700 hover:bg-red-100"
@@ -507,7 +599,10 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
             </div>
           )}
 
-          {isSyncing && items.length === 0 && inquiries.length === 0 ? (
+          {isSyncing &&
+          items.length === 0 &&
+          companies.length === 0 &&
+          inquiries.length === 0 ? (
             <div className="rounded-2xl border border-[#DFE4E8] bg-white p-8 shadow-2xs">
               <div className="flex items-center gap-3 text-sm font-medium text-[#526174]">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0D4D56] border-t-transparent" />
@@ -516,6 +611,29 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
             </div>
           ) : (
             <>
+              {activeTab === "companies" && (
+                <CompaniesTab
+                  companies={companies}
+                  certificates={items}
+                  loading={loadingFleet}
+                  createCompanyOpen={createCompanyOpen}
+                  onOpenCreateCompany={() => setCreateCompanyOpen(true)}
+                  onCloseCreateCompany={() => setCreateCompanyOpen(false)}
+                  onRefresh={async () => {
+                    await Promise.all([
+                      loadFleet(),
+                      loadCertificates(search, statusFilter),
+                    ]);
+                  }}
+                  onOpenIssueSingle={openCreateModal}
+                  onOpenBatchIssue={(target) => setBatchTarget(target)}
+                  onOpenQr={(item) => setQrRecord(item)}
+                  onOpenEditCert={handleOpenEdit}
+                  onOpenDeleteCert={(item) => setConfirmDeleteCert(item)}
+                  onUnauthorized={redirectSessionExpired}
+                />
+              )}
+
               {activeTab === "certificates" && (
                 <CertificatesTab
                   items={items}
@@ -532,6 +650,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
                   onOpenEdit={handleOpenEdit}
                   onOpenDelete={(item) => setConfirmDeleteCert(item)}
                   onOpenCreatePreset={openCreateModal}
+                  onOpenCompaniesTab={() => handleSelectTab("companies")}
                 />
               )}
 
@@ -562,15 +681,39 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
         isEditing={editingId !== null}
         editingCertNumber={editingCertNumber}
         form={form}
+        companies={companies}
         existingRecords={items}
+        lastSavedRecord={lastSavedRecord}
         fieldErrors={fieldErrors}
         formError={formError}
         saving={saving}
         onChange={setForm}
         onClearFieldError={handleClearFieldError}
-        onClose={() => setModalOpen(false)}
-        onSubmit={(e) => void handleSubmitCertificate(e)}
+        onCompanyCreated={loadFleet}
+        onOpenQr={(rec) => setQrRecord(rec)}
+        onUnauthorized={redirectSessionExpired}
+        onClose={() => {
+          setModalOpen(false);
+          setLastSavedRecord(null);
+        }}
+        onSubmit={(issueNext) => void handleSubmitCertificate(issueNext)}
       />
+
+      {batchTarget && (
+        <BatchIssueModal
+          key={`${batchTarget.companyName}-${batchTarget.imoNumber}`}
+          target={batchTarget}
+          existingRecords={items}
+          onClose={() => setBatchTarget(null)}
+          onCompleted={async () => {
+            await Promise.all([
+              loadCertificates(search, statusFilter),
+              loadFleet(),
+            ]);
+          }}
+          onUnauthorized={redirectSessionExpired}
+        />
+      )}
 
       <QrStudioModal record={qrRecord} onClose={() => setQrRecord(null)} />
 

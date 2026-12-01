@@ -25,6 +25,7 @@ import type {
   CertificateRecord,
   CertificateStats,
 } from "@/lib/api";
+import { getTemplateByTitle } from "@/lib/constants";
 
 type RegistryViewMode = "table" | "vessel" | "company";
 
@@ -67,6 +68,7 @@ interface CertificatesTabProps {
   onOpenEdit: (item: CertificateRecord) => void;
   onOpenDelete: (item: CertificateRecord) => void;
   onOpenCreatePreset?: (overrides?: Partial<CertificatePayload>) => void;
+  onOpenCompaniesTab?: () => void;
 }
 
 function getVesselKey(item: CertificateRecord): string {
@@ -325,57 +327,73 @@ function GroupedCertificateRows({
   onOpenDelete: (item: CertificateRecord) => void;
 }) {
   return (
-    <div className="divide-y divide-[#EEF2F5]">
-      {certificates.map((item) => {
-        const validityBadge = getValidityBadge(item);
-        return (
-          <div
-            key={item.id}
-            className="flex flex-col justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#F8FAFC] lg:flex-row lg:items-center"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-0.5 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
-                  {item.certificateNumber}
-                </span>
-                <span className="text-xs font-bold text-[#0D4D56]">
-                  {item.certificateType}
-                </span>
-              </div>
-              {item.remarks && (
-                <p className="mt-1 truncate text-xs text-[#64748B]">
-                  {item.remarks}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-                <div className="text-[#526174]">
-                  <span>{item.issueDate}</span>
-                  <span className="mx-1.5 text-[#94A3B8]">&rarr;</span>
-                  <span className="font-bold text-[#101D30]">
-                    {item.validUntil}
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+        <thead>
+          <tr className="border-b border-[#EEF2F5] bg-[#FAFCFD] font-mono text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+            <th className="px-5 py-2.5">Cert No.</th>
+            <th className="px-4 py-2.5">Certificate Format</th>
+            <th className="px-4 py-2.5">Issued</th>
+            <th className="px-4 py-2.5">Valid Until</th>
+            <th className="px-4 py-2.5">Status</th>
+            <th className="px-5 py-2.5 text-right">Actions &amp; QR</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#EEF2F5]">
+          {certificates.map((item) => {
+            const validityBadge = getValidityBadge(item);
+            const tpl = getTemplateByTitle(item.certificateType);
+            return (
+              <tr key={item.id} className="transition-colors hover:bg-[#F8FAFC]">
+                <td className="whitespace-nowrap px-5 py-3 align-middle">
+                  <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
+                    {item.certificateNumber}
                   </span>
-                </div>
-                <span
-                  className={`inline-flex rounded border px-2 py-0.5 text-[10px] font-bold ${validityBadge.className}`}
-                >
-                  {validityBadge.label}
-                </span>
-                <StatusPill effectiveStatus={item.effectiveStatus} />
-              </div>
-
-              <CertificateActionButtons
-                item={item}
-                onOpenQr={onOpenQr}
-                onOpenEdit={onOpenEdit}
-                onOpenDelete={onOpenDelete}
-              />
-            </div>
-          </div>
-        );
-      })}
+                </td>
+                <td className="px-4 py-3 align-middle">
+                  <div className="flex items-center gap-2 font-semibold text-[#0D4D56]">
+                    {tpl && (
+                      <span className="shrink-0 rounded bg-[#062B40]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#062B40]">
+                        {tpl.code}
+                      </span>
+                    )}
+                    <span>{item.certificateType}</span>
+                  </div>
+                  {item.remarks && (
+                    <p className="mt-0.5 max-w-md truncate text-[11px] text-[#64748B]">
+                      {item.remarks}
+                    </p>
+                  )}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 align-middle font-mono text-[#526174]">
+                  {item.issueDate}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 align-middle">
+                  <div className="font-mono font-bold text-[#101D30]">
+                    {item.validUntil}
+                  </div>
+                  <span
+                    className={`mt-1 inline-flex rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${validityBadge.className}`}
+                  >
+                    {validityBadge.label}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 align-middle">
+                  <StatusPill effectiveStatus={item.effectiveStatus} />
+                </td>
+                <td className="whitespace-nowrap px-5 py-3 align-middle">
+                  <CertificateActionButtons
+                    item={item}
+                    onOpenQr={onOpenQr}
+                    onOpenEdit={onOpenEdit}
+                    onOpenDelete={onOpenDelete}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -439,6 +457,7 @@ export function CertificatesTab({
   onOpenEdit,
   onOpenDelete,
   onOpenCreatePreset,
+  onOpenCompaniesTab,
 }: CertificatesTabProps) {
   const [viewMode, setViewMode] = useState<RegistryViewMode>("table");
   const [companyFilter, setCompanyFilter] = useState<string>("ALL");
@@ -587,9 +606,21 @@ export function CertificatesTab({
           </p>
         </div>
 
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#DFE4E8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#101D30] shadow-2xs">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>London HQ · Live Registry</span>
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenCompaniesTab && (
+            <button
+              type="button"
+              onClick={onOpenCompaniesTab}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#062B40]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#062B40] shadow-2xs transition-colors hover:border-[#0D4D56] hover:bg-[#EFF7F8]"
+            >
+              <Building2 className="h-3.5 w-3.5 text-[#B88628]" />
+              <span>Companies &amp; Fleet Hub &rarr;</span>
+            </button>
+          )}
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#DFE4E8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#101D30] shadow-2xs">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span>London HQ · Live Registry</span>
+          </div>
         </div>
       </div>
 
@@ -879,48 +910,75 @@ export function CertificatesTab({
       ) : viewMode === "table" ? (
         <div className="overflow-hidden rounded-xl border border-[#DFE4E8] bg-white shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
               <thead>
                 <tr className="bg-[#062B40] font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-slate-200">
-                  <th className="px-5 py-3.5">Certificate &amp; Class</th>
-                  <th className="px-5 py-3.5">Vessel &amp; Particulars</th>
-                  <th className="px-4 py-3.5">IMO Number</th>
+                  <th className="px-4 py-3.5">Cert No.</th>
+                  <th className="px-4 py-3.5">Certificate Format</th>
+                  <th className="px-4 py-3.5">Company / Client</th>
+                  <th className="px-4 py-3.5">Vessel &amp; IMO</th>
                   <th className="px-4 py-3.5">Validity Window</th>
                   <th className="px-4 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions &amp; QR</th>
+                  <th className="px-4 py-3.5 text-right">Actions &amp; QR</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EEF2F5]">
                 {filteredItems.map((item) => {
                   const validityBadge = getValidityBadge(item);
+                  const tpl = getTemplateByTitle(item.certificateType);
                   return (
                     <tr
                       key={item.id}
                       className="transition-colors hover:bg-[#F8FAFC]"
                     >
-                      <td className="px-5 py-4 align-top">
+                      <td className="whitespace-nowrap px-4 py-4 align-top">
                         <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
                           {item.certificateNumber}
                         </span>
-                        <div className="mt-2 max-w-[260px] text-xs font-semibold leading-snug text-[#0D4D56]">
-                          {item.certificateType}
+                      </td>
+
+                      <td className="max-w-[260px] px-4 py-4 align-top">
+                        <div className="flex items-start gap-2">
+                          {tpl && (
+                            <span className="mt-0.5 shrink-0 rounded bg-[#062B40]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#062B40]">
+                              {tpl.code}
+                            </span>
+                          )}
+                          <span className="text-xs font-semibold leading-snug text-[#0D4D56]">
+                            {item.certificateType}
+                          </span>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 align-top">
-                        <div className="flex items-center gap-2">
+                      <td className="max-w-[200px] px-4 py-4 align-top">
+                        {item.ownerClient ? (
+                          <button
+                            type="button"
+                            onClick={() => setCompanyFilter(getCompanyKey(item))}
+                            className="inline-flex items-start gap-1.5 text-left text-xs font-bold text-[#062B40] hover:text-[#0D4D56] hover:underline"
+                            title="Filter by this company"
+                          >
+                            <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D4D56]" />
+                            <span>{item.ownerClient}</span>
+                          </button>
+                        ) : (
+                          <span className="text-xs italic text-[#94A3B8]">
+                            Unassigned Company
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-4 align-top">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Ship className="h-4 w-4 shrink-0 text-[#B88628]" />
                           <span className="font-heading text-sm font-extrabold tracking-tight text-[#101D30]">
                             {item.vesselName}
                           </span>
+                          <span className="inline-flex items-center rounded-[4px] border border-[#0D4D56]/25 bg-[#EFF7F8] px-2 py-0.5 font-mono text-[11px] font-bold text-[#083B43]">
+                            IMO {item.imoNumber}
+                          </span>
                         </div>
-                        {item.ownerClient && (
-                          <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#526174]">
-                            <Building2 className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
-                            <span>{item.ownerClient}</span>
-                          </div>
-                        )}
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <span className="inline-flex items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#334155]">
                             <MapPin className="h-3 w-3 text-[#B88628]" />
                             <span>{item.portOfRegistry}</span>
@@ -933,14 +991,8 @@ export function CertificatesTab({
                         </div>
                       </td>
 
-                      <td className="px-4 py-4 align-top">
-                        <span className="inline-flex items-center rounded-[5px] border border-[#0D4D56]/25 bg-[#EFF7F8] px-2.5 py-1 font-mono text-xs font-bold text-[#083B43]">
-                          {item.imoNumber}
-                        </span>
-                      </td>
-
-                      <td className="px-4 py-4 align-top">
-                        <div className="space-y-1 font-mono text-xs">
+                      <td className="whitespace-nowrap px-4 py-4 align-top">
+                        <div className="space-y-0.5 font-mono text-xs">
                           <div className="text-[11px] text-[#526174]">
                             Issued:{" "}
                             <span className="font-medium text-[#334155]">
@@ -952,17 +1004,17 @@ export function CertificatesTab({
                           </div>
                         </div>
                         <span
-                          className={`mt-2 inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${validityBadge.className}`}
+                          className={`mt-1.5 inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${validityBadge.className}`}
                         >
                           {validityBadge.label}
                         </span>
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className="whitespace-nowrap px-4 py-4 align-top">
                         <StatusPill effectiveStatus={item.effectiveStatus} />
                       </td>
 
-                      <td className="px-5 py-4 align-top">
+                      <td className="whitespace-nowrap px-4 py-4 align-top">
                         <CertificateActionButtons
                           item={item}
                           onOpenQr={onOpenQr}

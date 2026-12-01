@@ -75,6 +75,65 @@ export interface CertificatePayload {
   remarks: string;
 }
 
+export interface VesselRecord {
+  id: number;
+  companyId: number;
+  vesselName: string;
+  imoNumber: string;
+  portOfRegistry: string;
+  grossTonnage: string;
+  vesselType: string;
+  certificateCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CompanyRecord {
+  id: number;
+  name: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  country: string;
+  defaultPort: string;
+  address: string;
+  notes: string;
+  vesselCount: number;
+  certificateCount: number;
+  vessels: VesselRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CompanyPayload {
+  name: string;
+  contactPerson?: string;
+  email?: string;
+  phone?: string;
+  country?: string;
+  defaultPort?: string;
+  address?: string;
+  notes?: string;
+}
+
+export interface VesselPayload {
+  companyId: number;
+  vesselName: string;
+  imoNumber: string;
+  portOfRegistry?: string;
+  grossTonnage?: string;
+  vesselType?: string;
+}
+
+export interface BatchCertificateResult {
+  created: CertificateRecord[];
+  failed: {
+    certificateNumber: string;
+    certificateType: string;
+    error: string;
+  }[];
+}
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -168,6 +227,60 @@ export function createCertificate(payload: CertificatePayload) {
   return apiFetch<CertificateRecord>("/certificates", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export function createCertificatesBatch(items: CertificatePayload[]) {
+  return apiFetch<BatchCertificateResult>("/certificates/batch", {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  });
+}
+
+export function getFleetOverview() {
+  return apiFetch<{
+    companies: CompanyRecord[];
+    stats: { totalCompanies: number; totalVessels: number };
+  }>("/fleet");
+}
+
+export function createCompany(payload: CompanyPayload) {
+  return apiFetch<CompanyRecord>("/fleet/companies", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCompany(id: number, payload: Partial<CompanyPayload>) {
+  return apiFetch<CompanyRecord>(`/fleet/companies/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCompany(id: number) {
+  return apiFetch<{ deleted: true; id: number }>(`/fleet/companies/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export function createVessel(payload: VesselPayload) {
+  return apiFetch<VesselRecord>("/fleet/vessels", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateVessel(id: number, payload: Partial<VesselPayload>) {
+  return apiFetch<VesselRecord>(`/fleet/vessels/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteVessel(id: number) {
+  return apiFetch<{ deleted: true; id: number }>(`/fleet/vessels/${id}`, {
+    method: "DELETE",
   });
 }
 

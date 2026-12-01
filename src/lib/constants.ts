@@ -176,23 +176,91 @@ export const IMO_REGEX = /^\d{7}$/;
 export const STRONG_PASSWORD_REGEX =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
 
+export function getTemplateByTitle(
+  certificateType: string
+): CertificateTemplateOption | undefined {
+  const target = certificateType.trim().toLowerCase();
+  return CERTIFICATE_TEMPLATES.find((t) => t.title.toLowerCase() === target);
+}
+
 export function getSuggestedCertPrefix(certificateType: string): string {
   const year = new Date().getFullYear();
-  const matched = CERTIFICATE_TEMPLATES.find(
-    (t) => t.title.toLowerCase() === certificateType.trim().toLowerCase()
-  );
+  const matched = getTemplateByTitle(certificateType);
   return `${matched?.prefix ?? "NV"}-${year}-`;
+}
+
+export function getNextCertificateNumber(
+  certificateType: string,
+  existingRecords: { certificateNumber: string }[] = [],
+  reservedNumbers: string[] = []
+): string {
+  const prefix = getSuggestedCertPrefix(certificateType).toUpperCase();
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`^${escaped}(\\d+)$`, "i");
+
+  let maxSeq = 0;
+  for (const rec of existingRecords) {
+    const match = rec.certificateNumber.trim().match(pattern);
+    if (match) {
+      const seq = Number.parseInt(match[1], 10);
+      if (Number.isFinite(seq) && seq > maxSeq) maxSeq = seq;
+    }
+  }
+  for (const num of reservedNumbers) {
+    const match = num.trim().match(pattern);
+    if (match) {
+      const seq = Number.parseInt(match[1], 10);
+      if (Number.isFinite(seq) && seq > maxSeq) maxSeq = seq;
+    }
+  }
+
+  return `${prefix}${String(maxSeq + 1).padStart(3, "0")}`;
+}
+
+export function getNextUnissuedCertificateType(
+  imoNumber: string,
+  existingRecords: { imoNumber: string; certificateType: string }[] = [],
+  justIssuedType?: string
+): string {
+  const normalizedImo = imoNumber.trim();
+  const issuedSet = new Set(
+    existingRecords
+      .filter((r) => !normalizedImo || r.imoNumber.trim() === normalizedImo)
+      .map((r) => r.certificateType.trim().toLowerCase())
+  );
+  if (justIssuedType?.trim()) {
+    issuedSet.add(justIssuedType.trim().toLowerCase());
+  }
+
+  const startIndex = justIssuedType
+    ? CERTIFICATE_TEMPLATES.findIndex(
+        (t) => t.title.toLowerCase() === justIssuedType.trim().toLowerCase()
+      )
+    : -1;
+
+  for (let offset = 1; offset <= CERTIFICATE_TEMPLATES.length; offset++) {
+    const idx = (Math.max(-1, startIndex) + offset) % CERTIFICATE_TEMPLATES.length;
+    const candidate = CERTIFICATE_TEMPLATES[idx];
+    if (!issuedSet.has(candidate.title.toLowerCase())) {
+      return candidate.title;
+    }
+  }
+
+  const fallbackIdx =
+    startIndex >= 0 ? (startIndex + 1) % CERTIFICATE_TEMPLATES.length : 0;
+  return CERTIFICATE_TEMPLATES[fallbackIdx].title;
 }
 
 export function isAutoCertPrefix(certNo: string): boolean {
   const trimmed = certNo.trim().toUpperCase();
   if (!trimmed) return true;
-  return /^(NV-[A-Z0-9()-]+-\d{4}-)$/.test(trimmed);
+  return /^(NV-[A-Z0-9()-]+-\d{4}-(\d{1,5})?)$/.test(trimmed);
 }
 
 export function createEmptyCertificateForm(
   withTodayDates = false,
-  overrides?: Partial<CertificatePayload>
+  overrides?: Partial<CertificatePayload>,
+  existingRecords: { certificateNumber: string }[] = []
 ): CertificatePayload {
   let issueDate = "";
   let validUntil = "";
@@ -205,14 +273,17 @@ export function createEmptyCertificateForm(
   }
 
   const defaultType = overrides?.certificateType || CERTIFICATE_TYPE_PRESETS[0];
+  const defaultCertNo =
+    overrides?.certificateNumber ||
+    getNextCertificateNumber(defaultType, existingRecords);
 
   return {
-    certificateNumber: overrides?.certificateNumber ?? getSuggestedCertPrefix(defaultType),
+    certificateNumber: defaultCertNo,
     imoNumber: overrides?.imoNumber ?? "",
     vesselName: overrides?.vesselName ?? "",
     certificateType: defaultType,
     ownerClient: overrides?.ownerClient ?? "",
-    portOfRegistry: overrides?.portOfRegistry ?? PORT_OF_REGISTRY_PRESETS[0],
+    portOfRegistry: overrides?.portOfRegistry || PORT_OF_REGISTRY_PRESETS[0],
     grossTonnage: overrides?.grossTonnage ?? "",
     issueDate: overrides?.issueDate ?? issueDate,
     validUntil: overrides?.validUntil ?? validUntil,

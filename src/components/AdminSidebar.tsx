@@ -2,26 +2,28 @@
 
 import React from "react";
 import {
+  Building2,
+  ExternalLink,
   FileBadge2,
   Inbox,
-  Shield,
-  ExternalLink,
   LogOut,
   Mail,
   MapPin,
   Menu,
   Plus,
+  Shield,
   X,
 } from "lucide-react";
 import { NavSafeLogo } from "@/components/NavSafeLogo";
 import type { AdminUser, CertificateStats, InquiryStats } from "@/lib/api";
 import { WEBSITE_URL } from "@/lib/api";
 
-export type ActiveTab = "certificates" | "inquiries" | "account";
+export type ActiveTab = "companies" | "certificates" | "inquiries" | "account";
 
 interface AdminSidebarProps {
   admin: AdminUser | null;
   activeTab: ActiveTab;
+  companyCount: number;
   certStats: CertificateStats;
   inquiryStats: InquiryStats;
   onSelectTab: (tab: ActiveTab) => void;
@@ -31,6 +33,7 @@ interface AdminSidebarProps {
 export function AdminSidebar({
   admin,
   activeTab,
+  companyCount,
   certStats,
   inquiryStats,
   onSelectTab,
@@ -44,6 +47,28 @@ export function AdminSidebar({
         </div>
 
         <nav aria-label="Admin sections" className="space-y-1.5 p-3">
+          <button
+            type="button"
+            onClick={() => onSelectTab("companies")}
+            className={`relative flex w-full items-center justify-between rounded-[6px] py-2.5 pl-4 pr-3.5 text-left text-xs font-semibold transition-colors ${
+              activeTab === "companies"
+                ? "bg-[#0D4D56] text-white shadow-xs before:absolute before:inset-y-2 before:left-1 before:w-[3px] before:rounded-full before:bg-[#F2C46D]"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Building2
+                className={`h-4 w-4 ${
+                  activeTab === "companies" ? "text-[#F2C46D]" : ""
+                }`}
+              />
+              <span>Companies &amp; Clients</span>
+            </span>
+            <span className="rounded bg-[#032233]/75 px-1.5 py-0.5 font-mono text-[10px] text-[#F2C46D]">
+              {companyCount}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => onSelectTab("certificates")}
@@ -147,10 +172,12 @@ export function AdminSidebar({
 interface AdminTopBarProps {
   activeTab: ActiveTab;
   mobileNavOpen: boolean;
+  companyCount: number;
   certTotal: number;
   inquiryTotal: number;
   onToggleMobileNav: () => void;
   onSelectTab: (tab: ActiveTab) => void;
+  onOpenAddCompany: () => void;
   onOpenCreate: () => void;
   onRequestLogout: () => void;
 }
@@ -158,10 +185,12 @@ interface AdminTopBarProps {
 export function AdminTopBar({
   activeTab,
   mobileNavOpen,
+  companyCount,
   certTotal,
   inquiryTotal,
   onToggleMobileNav,
   onSelectTab,
+  onOpenAddCompany,
   onOpenCreate,
   onRequestLogout,
 }: AdminTopBarProps) {
@@ -197,7 +226,7 @@ export function AdminTopBar({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <a
             href={`${WEBSITE_URL}/verification`}
             target="_blank"
@@ -208,7 +237,18 @@ export function AdminTopBar({
             <ExternalLink className="h-3.5 w-3.5 text-[#0D4D56]" />
           </a>
 
-          {activeTab === "certificates" && (
+          {activeTab === "companies" && (
+            <button
+              type="button"
+              onClick={onOpenAddCompany}
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#062B40] bg-white px-3.5 py-2 text-xs font-semibold text-[#062B40] transition-colors hover:bg-[#F8FAFC] sm:text-sm"
+            >
+              <Building2 className="h-4 w-4 text-[#B88628]" />
+              <span>+ Add Company</span>
+            </button>
+          )}
+
+          {(activeTab === "certificates" || activeTab === "companies") && (
             <button
               type="button"
               onClick={onOpenCreate}
@@ -223,6 +263,18 @@ export function AdminTopBar({
 
       {mobileNavOpen && (
         <div className="space-y-1 border-t border-[#DFE4E8] bg-white p-3 lg:hidden">
+          <button
+            type="button"
+            onClick={() => onSelectTab("companies")}
+            className={`flex w-full items-center justify-between rounded-[6px] px-3 py-2 text-xs font-semibold ${
+              activeTab === "companies"
+                ? "bg-[#062B40] text-white"
+                : "text-[#101D30] hover:bg-[#F8F9FA]"
+            }`}
+          >
+            <span>Companies &amp; Clients</span>
+            <span>{companyCount}</span>
+          </button>
           <button
             type="button"
             onClick={() => onSelectTab("certificates")}
