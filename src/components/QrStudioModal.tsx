@@ -63,7 +63,9 @@ export function QrStudioModal({ record, onClose }: QrStudioModalProps) {
               />
               <div className="mt-4 space-y-1">
                 <div className="text-sm font-bold text-[#101D30]">
-                  {record.vesselName} (IMO {record.imoNumber})
+                  {record.certificateScope === "COMPANY"
+                    ? `${record.ownerClient || record.vesselName} (Company DOC)`
+                    : `${record.vesselName} (IMO ${record.imoNumber})`}
                 </div>
                 <div className="font-mono text-xs text-[#526174]">
                   Certificate: {record.certificateNumber} · Valid Until{" "}

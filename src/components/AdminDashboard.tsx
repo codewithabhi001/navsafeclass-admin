@@ -268,9 +268,29 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   };
 
   const openCreateModal = (overrides?: Partial<CertificatePayload>) => {
+    const resolvedOverrides: Partial<CertificatePayload> = { ...overrides };
+    if (!resolvedOverrides.ownerClient && companies.length === 1) {
+      const onlyCompany = companies[0];
+      resolvedOverrides.ownerClient = onlyCompany.name;
+      if (
+        resolvedOverrides.certificateScope !== "COMPANY" &&
+        onlyCompany.vessels.length === 1
+      ) {
+        const onlyVessel = onlyCompany.vessels[0];
+        resolvedOverrides.vesselName = onlyVessel.vesselName;
+        resolvedOverrides.imoNumber = onlyVessel.imoNumber;
+        resolvedOverrides.grossTonnage = onlyVessel.grossTonnage;
+        resolvedOverrides.portOfRegistry =
+          onlyVessel.portOfRegistry || onlyCompany.defaultPort;
+      } else {
+        resolvedOverrides.portOfRegistry =
+          resolvedOverrides.portOfRegistry || onlyCompany.defaultPort;
+      }
+    }
+
     setEditingId(null);
     setEditingCertNumber(undefined);
-    setForm(createEmptyCertificateForm(true, overrides, items));
+    setForm(createEmptyCertificateForm(true, resolvedOverrides, items));
     setFieldErrors({});
     setFormError(null);
     setLastSavedRecord(null);
@@ -285,6 +305,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     setEditingCertNumber(item.certificateNumber);
     setForm({
       certificateNumber: item.certificateNumber,
+      certificateScope: item.certificateScope ?? "VESSEL",
       imoNumber: item.imoNumber,
       vesselName: item.vesselName,
       certificateType: item.certificateType,
@@ -314,9 +335,16 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
   const handleSubmitCertificate = async (issueNext = false) => {
     setFormError(null);
 
+    const scope = form.certificateScope === "COMPANY" ? "COMPANY" : "VESSEL";
     const normalizedCertNo = form.certificateNumber.trim().toUpperCase();
-    const normalizedImo = form.imoNumber.trim();
-    const vesselName = form.vesselName.trim();
+    const normalizedImo =
+      scope === "COMPANY"
+        ? form.imoNumber.trim() || "COMPANY"
+        : form.imoNumber.trim();
+    const vesselName =
+      scope === "COMPANY"
+        ? form.vesselName.trim() || "COMPANY MANAGEMENT OFFICE"
+        : form.vesselName.trim();
     const certificateType = form.certificateType.trim();
     const ownerClient = form.ownerClient.trim();
     const portOfRegistry = form.portOfRegistry.trim();
@@ -324,22 +352,24 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     const nextErrors: CertificateFieldErrors = {};
     if (!editingId && !CERT_NO_REGEX.test(normalizedCertNo)) {
       nextErrors.certificateNumber =
-        "Use 4-40 uppercase letters, digits, hyphens, or slashes (e.g. NV-2026-0001).";
+        "Use 4-40 uppercase letters, digits, hyphens, or slashes (e.g. NV-COC-2026-001).";
     }
-    if (!IMO_REGEX.test(normalizedImo)) {
-      nextErrors.imoNumber = "IMO number must be exactly 7 numeric digits.";
-    }
-    if (vesselName.length < 2) {
-      nextErrors.vesselName = "Enter the registered vessel name.";
+    if (scope === "VESSEL") {
+      if (!IMO_REGEX.test(normalizedImo)) {
+        nextErrors.imoNumber = "IMO number must be exactly 7 numeric digits.";
+      }
+      if (vesselName.length < 2) {
+        nextErrors.vesselName = "Enter the registered vessel name.";
+      }
     }
     if (certificateType.length < 3) {
       nextErrors.certificateType = "Enter a valid certificate classification.";
     }
     if (ownerClient.length < 2) {
-      nextErrors.ownerClient = "Enter the registered owner or manager.";
+      nextErrors.ownerClient = "Enter the registered company or client owner.";
     }
     if (portOfRegistry.length < 2) {
-      nextErrors.portOfRegistry = "Enter the port of registry.";
+      nextErrors.portOfRegistry = "Enter the port or registry administration.";
     }
     if (!form.issueDate) {
       nextErrors.issueDate = "Issue date is required.";
@@ -361,12 +391,13 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
 
     const payload: CertificatePayload = {
       certificateNumber: normalizedCertNo,
+      certificateScope: scope,
       imoNumber: normalizedImo,
       vesselName,
       certificateType,
       ownerClient,
       portOfRegistry,
-      grossTonnage: form.grossTonnage?.trim() || "",
+      grossTonnage: scope === "COMPANY" ? "" : form.grossTonnage?.trim() || "",
       issueDate: form.issueDate,
       validUntil: form.validUntil,
       status: form.status,
@@ -396,6 +427,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
         setFieldErrors({});
         setForm({
           certificateNumber: nextCertNo,
+          certificateScope: saved.certificateScope ?? scope,
           imoNumber: saved.imoNumber,
           vesselName: saved.vesselName,
           certificateType: nextType,

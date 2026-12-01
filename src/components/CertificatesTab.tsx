@@ -124,6 +124,7 @@ function countStatuses(records: CertificateRecord[]) {
 }
 
 function buildVesselPreset(group: {
+  certificateScope?: "VESSEL" | "COMPANY";
   vesselName: string;
   imoNumber: string;
   ownerClient: string;
@@ -131,6 +132,7 @@ function buildVesselPreset(group: {
   grossTonnage: string;
 }): Partial<CertificatePayload> {
   return {
+    certificateScope: group.certificateScope ?? "VESSEL",
     vesselName: group.vesselName,
     imoNumber: group.imoNumber,
     ownerClient: group.ownerClient,
@@ -969,26 +971,52 @@ export function CertificatesTab({
                       </td>
 
                       <td className="px-4 py-4 align-top">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Ship className="h-4 w-4 shrink-0 text-[#B88628]" />
-                          <span className="font-heading text-sm font-extrabold tracking-tight text-[#101D30]">
-                            {item.vesselName}
-                          </span>
-                          <span className="inline-flex items-center rounded-[4px] border border-[#0D4D56]/25 bg-[#EFF7F8] px-2 py-0.5 font-mono text-[11px] font-bold text-[#083B43]">
-                            IMO {item.imoNumber}
-                          </span>
-                        </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#334155]">
-                            <MapPin className="h-3 w-3 text-[#B88628]" />
-                            <span>{item.portOfRegistry}</span>
-                          </span>
-                          {item.grossTonnage && (
-                            <span className="rounded border border-[#DFE4E8] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#526174]">
-                              GT {item.grossTonnage}
-                            </span>
-                          )}
-                        </div>
+                        {item.certificateScope === "COMPANY" ? (
+                          <>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Building2 className="h-4 w-4 shrink-0 text-[#0D4D56]" />
+                              <span className="font-heading text-sm font-extrabold tracking-tight text-[#101D30]">
+                                {item.vesselName}
+                              </span>
+                              <span className="inline-flex items-center rounded-[4px] border border-[#B88628]/40 bg-[#FFFBF2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#8C6214]">
+                                COMPANY
+                                {item.imoNumber &&
+                                item.imoNumber !== "COMPANY"
+                                  ? ` · ID ${item.imoNumber}`
+                                  : ""}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#334155]">
+                                <MapPin className="h-3 w-3 text-[#B88628]" />
+                                <span>{item.portOfRegistry}</span>
+                              </span>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Ship className="h-4 w-4 shrink-0 text-[#B88628]" />
+                              <span className="font-heading text-sm font-extrabold tracking-tight text-[#101D30]">
+                                {item.vesselName}
+                              </span>
+                              <span className="inline-flex items-center rounded-[4px] border border-[#0D4D56]/25 bg-[#EFF7F8] px-2 py-0.5 font-mono text-[11px] font-bold text-[#083B43]">
+                                IMO {item.imoNumber}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 rounded bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#334155]">
+                                <MapPin className="h-3 w-3 text-[#B88628]" />
+                                <span>{item.portOfRegistry}</span>
+                              </span>
+                              {item.grossTonnage && (
+                                <span className="rounded border border-[#DFE4E8] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#526174]">
+                                  GT {item.grossTonnage}
+                                </span>
+                              )}
+                            </div>
+                          </>
+                        )}
                       </td>
 
                       <td className="whitespace-nowrap px-4 py-4 align-top">

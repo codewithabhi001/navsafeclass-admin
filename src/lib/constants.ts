@@ -272,13 +272,20 @@ export function createEmptyCertificateForm(
     validUntil = fiveYears.toISOString().slice(0, 10);
   }
 
-  const defaultType = overrides?.certificateType || CERTIFICATE_TYPE_PRESETS[0];
+  const scope = overrides?.certificateScope ?? "VESSEL";
+  const defaultType =
+    overrides?.certificateType ||
+    (scope === "COMPANY"
+      ? CERTIFICATE_TEMPLATES.find((t) => t.code === "18")?.title ||
+        CERTIFICATE_TYPE_PRESETS[0]
+      : CERTIFICATE_TYPE_PRESETS[0]);
   const defaultCertNo =
     overrides?.certificateNumber ||
     getNextCertificateNumber(defaultType, existingRecords);
 
   return {
     certificateNumber: defaultCertNo,
+    certificateScope: scope,
     imoNumber: overrides?.imoNumber ?? "",
     vesselName: overrides?.vesselName ?? "",
     certificateType: defaultType,

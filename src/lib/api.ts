@@ -1,9 +1,11 @@
 export type CertificateStatus = "VALID" | "EXPIRED" | "SUSPENDED";
+export type CertificateScope = "VESSEL" | "COMPANY";
 export type InquiryStatus = "NEW" | "IN_REVIEW" | "RESOLVED";
 
 export interface CertificateRecord {
   id: number;
   certificateNumber: string;
+  certificateScope: CertificateScope;
   imoNumber: string;
   vesselName: string;
   certificateType: string;
@@ -63,6 +65,7 @@ export interface AdminUser {
 
 export interface CertificatePayload {
   certificateNumber: string;
+  certificateScope?: CertificateScope;
   imoNumber: string;
   vesselName: string;
   certificateType: string;

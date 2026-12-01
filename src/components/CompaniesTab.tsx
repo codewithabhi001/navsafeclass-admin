@@ -627,6 +627,7 @@ export function CompaniesTab({
                       type="button"
                       onClick={() =>
                         onOpenIssueSingle({
+                          certificateScope: "COMPANY",
                           ownerClient: activeCompany.name,
                           portOfRegistry:
                             activeCompany.defaultPort ||
@@ -636,7 +637,7 @@ export function CompaniesTab({
                       className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#062B40] bg-white px-3 py-2 text-xs font-semibold text-[#062B40] hover:bg-[#F8FAFC]"
                     >
                       <FileBadge2 className="h-3.5 w-3.5 text-[#B88628]" />
-                      <span>+ Issue Cert</span>
+                      <span>+ Company Cert (DOC)</span>
                     </button>
                     <button
                       type="button"
