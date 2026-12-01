@@ -217,15 +217,17 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
     setError(null);
   };
 
-  const handleOpenCreate = () => {
+  const openCreateModal = (overrides?: Partial<CertificatePayload>) => {
     setEditingId(null);
     setEditingCertNumber(undefined);
-    setForm(createEmptyCertificateForm(true));
+    setForm(createEmptyCertificateForm(true, overrides));
     setFieldErrors({});
     setFormError(null);
     setModalOpen(true);
     setMobileNavOpen(false);
   };
+
+  const handleOpenCreate = () => openCreateModal();
 
   const handleOpenEdit = (item: CertificateRecord) => {
     setEditingId(item.id);
@@ -529,6 +531,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
                   onOpenQr={(item) => setQrRecord(item)}
                   onOpenEdit={handleOpenEdit}
                   onOpenDelete={(item) => setConfirmDeleteCert(item)}
+                  onOpenCreatePreset={openCreateModal}
                 />
               )}
 
@@ -559,6 +562,7 @@ export function AdminDashboard({ initialAdmin }: AdminDashboardProps) {
         isEditing={editingId !== null}
         editingCertNumber={editingCertNumber}
         form={form}
+        existingRecords={items}
         fieldErrors={fieldErrors}
         formError={formError}
         saving={saving}
