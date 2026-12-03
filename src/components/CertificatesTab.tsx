@@ -79,6 +79,15 @@ function getCompanyKey(item: CertificateRecord): string {
   return item.ownerClient.trim() || UNASSIGNED_COMPANY_KEY;
 }
 
+function isRecentlyIssued(item: CertificateRecord): boolean {
+  if (typeof item.isNew === "boolean") return item.isNew;
+  const createdMs = new Date(item.createdAt).getTime();
+  return (
+    Number.isFinite(createdMs) &&
+    Date.now() - createdMs <= 36 * 60 * 60 * 1000
+  );
+}
+
 function getValidityBadge(item: CertificateRecord) {
   if (item.effectiveStatus === "SUSPENDED") {
     return {
@@ -348,9 +357,16 @@ function GroupedCertificateRows({
             return (
               <tr key={item.id} className="transition-colors hover:bg-[#F8FAFC]">
                 <td className="whitespace-nowrap px-5 py-3 align-middle">
-                  <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
-                    {item.certificateNumber}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
+                      {item.certificateNumber}
+                    </span>
+                    {isRecentlyIssued(item) && (
+                      <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">
+                        NEW
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="px-4 py-3 align-middle">
                   <div className="flex items-center gap-2 font-semibold text-[#0D4D56]">
@@ -934,9 +950,16 @@ export function CertificatesTab({
                       className="transition-colors hover:bg-[#F8FAFC]"
                     >
                       <td className="whitespace-nowrap px-4 py-4 align-top">
-                        <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
-                          {item.certificateNumber}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center rounded-[5px] bg-[#062B40] px-2.5 py-1 font-mono text-xs font-bold tracking-wide text-[#F2C46D]">
+                            {item.certificateNumber}
+                          </span>
+                          {isRecentlyIssued(item) && (
+                            <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wide text-emerald-700">
+                              NEW
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="max-w-[260px] px-4 py-4 align-top">

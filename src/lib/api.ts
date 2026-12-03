@@ -23,6 +23,9 @@ export interface CertificateRecord {
   qrTargetUrl: string;
   qrSvg: string;
   qrPngDataUrl: string;
+  templateCode?: string | null;
+  templateCategory?: string | null;
+  isNew?: boolean;
   createdAt: string;
   updatedAt: string;
 }
